@@ -1,0 +1,49 @@
+# Local development stack.
+#   make db-up                                -> only Postgres (run apps natively for hot reload)
+#   docker compose --profile app up --build   -> full stack in containers
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-studymate}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-studymate}
+      POSTGRES_DB: ${POSTGRES_DB:-studymate}
+    ports:
+      # host:container. Postgres always listens on 5432 INSIDE the container;
+      # only the host side changes (5433 here, since a local Postgres uses 5432).
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    profiles: ["app"]
+    build: ./backend
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-studymate}:${POSTGRES_PASSWORD:-studymate}@db:5432/${POSTGRES_DB:-studymate}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    profiles: ["app"]
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:

@@ -1,0 +1,30 @@
+// Mirrors backend Pydantic schemas (backend/app/schemas). Keep in sync; see docs/api/README.md.
+
+export interface DocumentRead {
+  id: string;
+  title: string;
+  source: string | null;
+  created_at: string;
+}
+
+export interface DocumentCreate {
+  title: string;
+  text: string;
+  source?: string | null;
+  metadata?: Record<string, unknown>;
+}
+
+export interface SourceRef {
+  id: number;
+  chunk_id: string;
+  document_id: string;
+  document_title: string;
+  score: number;
+  preview: string;
+}
+
+export type ChatEvent =
+  | { event: "sources"; data: SourceRef[] }
+  | { event: "token"; data: { text: string } }
+  | { event: "done"; data: Record<string, never> }
+  | { event: "error"; data: { message: string } };
