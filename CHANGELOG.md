@@ -6,12 +6,17 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: 
 ## [Unreleased]
 
 ### Added
+- `users` table (migration 0002) and `User` model: first step of authentication
+  (`docs/features/authentication.md`).
 - Monorepo scaffold: FastAPI backend, Next.js frontend, PostgreSQL 17 + pgvector via Docker Compose.
 - Initial schema (`documents`, `chunks` with HNSW vector index), Alembic setup.
 - Baseline RAG pipeline: chunking, embedder abstraction (fake provider), pgvector retrieval,
   Claude streaming answers over SSE with citations.
 - Claude Code setup: CLAUDE.md files, path-scoped rules, hooks, skills, subagents.
 - Documentation system: architecture docs, ADRs 0001-0004, API reference, guides, templates.
+
+### Changed
+- Roadmap reorganised into phases: accounts (Phase 1) now come before courses and RAG quality.
 
 ### Fixed
 - Docker Compose: DB host port 5433 now maps to container port 5432 (was 5433:5433, which

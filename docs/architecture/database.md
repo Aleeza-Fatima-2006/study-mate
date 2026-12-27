@@ -1,7 +1,7 @@
 ---
 title: Database
 status: active
-last_updated: 2026-12-07
+last_updated: 2026-12-23
 owner: team
 ---
 
@@ -14,6 +14,14 @@ PostgreSQL 17 with the `vector` extension (image `pgvector/pgvector:pg17`). Migr
 
 ```mermaid
 erDiagram
+  users {
+    uuid id PK
+    varchar email UK
+    varchar hashed_password
+    varchar full_name
+    timestamptz created_at
+    timestamptz updated_at
+  }
   documents ||--o{ chunks : has
   documents {
     uuid id PK
@@ -39,11 +47,15 @@ erDiagram
 |---|---|---|
 | `documents` | One ingested source (notes, a PDF, ...) | `metadata` JSONB for source-specific fields |
 | `chunks` | Retrieval unit: a piece of a document + its embedding | `ON DELETE CASCADE` from documents |
+| `users` | A student account that can log in | `email` unique, stored lowercased by the auth service; only a password hash is stored, never the password |
+
+`users` is not yet linked to `documents`; per-user scoping comes with courses (roadmap Phase 2).
 
 ## Indexes
 
 | Index | Definition | Why |
 |---|---|---|
+| `uq_users_email` | unique(email) | One account per email; fast lookup at login |
 | `ix_chunks_document_id` | btree(document_id) | Fetch/delete a document's chunks |
 | `ix_chunks_embedding_hnsw` | `hnsw (embedding vector_cosine_ops)`, m=16, ef_construction=64 | ANN cosine search |
 
@@ -60,5 +72,6 @@ re-embedding all chunks.
 | Rev | File | Change |
 |---|---|---|
 | 0001 | `20261207_0001_initial_rag_schema.py` | vector extension, documents, chunks, HNSW index |
+| 0002 | `20261223_0002_create_users.py` | users table (auth) |
 
 Rules: see `.claude/rules/database.md`. Workflow: `/db-migration`.

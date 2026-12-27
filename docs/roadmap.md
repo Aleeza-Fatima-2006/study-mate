@@ -1,29 +1,46 @@
 ---
 title: Roadmap
 status: active
-last_updated: 2026-12-07
+last_updated: 2026-12-27
 owner: team
 ---
 
 # Roadmap
 
-## Now: foundation (done)
+Every Study-Mate feature belongs to one student, so accounts come first. RAG design work
+continues alongside, but per-user features build on Phase 1.
+
+## Phase 0: foundation (done)
 
 - Monorepo, Docker Postgres + pgvector, FastAPI + Next.js skeletons
 - Baseline RAG: chunking, embedder interface, pgvector retrieval, Claude streaming with citations
 - Docs system and Claude Code setup
 
-## Next: RAG design (to discuss)
+## Phase 1: accounts (in progress)
+
+Spec: [features/authentication.md](features/authentication.md)
+
+- [x] `users` table (migration 0002)
+- [ ] Register: `POST /api/v1/auth/register` with password hashing
+- [ ] Login (JWT) and `GET /api/v1/auth/me`
+- [ ] `get_current_user` dependency to protect routes
+- [ ] Frontend register / login / logout pages
+
+## Phase 2: courses and per-user material
+
+- [ ] Student profile (university, degree, semester, interests)
+- [ ] Courses; link `documents` to a user and course (per-user scoping)
+- [ ] File upload + parsing (PDF, DOCX, Markdown)
+
+## Phase 3: RAG quality
 
 - [ ] Choose embedding provider (ADR-0004) and dimension
-- [ ] File upload + parsing (PDF, DOCX, Markdown)
 - [ ] Chunking strategy (structure/token aware)
 - [ ] Hybrid retrieval (dense + full-text), reranking
 - [ ] Evaluation set and metrics
 
 ## Later
 
-- [ ] Auth and per-user document scoping
 - [ ] Conversations (multi-turn history)
 - [ ] Study features: quizzes, flashcards, summaries (structured outputs)
 - [ ] Prompt caching and cost tracking

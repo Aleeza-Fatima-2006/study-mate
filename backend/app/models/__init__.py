@@ -2,5 +2,6 @@
 
 from app.models.base import Base
 from app.models.document import Chunk, Document
+from app.models.user import User
 
-__all__ = ["Base", "Chunk", "Document"]
+__all__ = ["Base", "Chunk", "Document", "User"]
