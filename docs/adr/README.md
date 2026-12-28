@@ -1,7 +1,7 @@
 ---
 title: Architecture Decision Records
 status: active
-last_updated: 2026-12-07
+last_updated: 2026-12-27
 owner: team
 ---
 
@@ -16,3 +16,4 @@ New ADR: `/adr <title>` or copy [0000-template.md](0000-template.md).
 | [0002](0002-tech-stack.md) | Core tech stack and monorepo | Accepted |
 | [0003](0003-pgvector-for-vector-search.md) | pgvector for vector search | Accepted |
 | [0004](0004-embedding-provider.md) | Embedding provider | Proposed |
+| [0005](0005-password-hashing.md) | Password hashing with Argon2id (argon2-cffi) | Accepted |

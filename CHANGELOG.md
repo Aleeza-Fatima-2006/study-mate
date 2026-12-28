@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: 
 ## [Unreleased]
 
 ### Added
+- `POST /api/v1/auth/register`: creates a student account; passwords stored as Argon2id hashes
+  (ADR-0005, new dependency `argon2-cffi`).
 - `users` table (migration 0002) and `User` model: first step of authentication
   (`docs/features/authentication.md`).
 - Monorepo scaffold: FastAPI backend, Next.js frontend, PostgreSQL 17 + pgvector via Docker Compose.

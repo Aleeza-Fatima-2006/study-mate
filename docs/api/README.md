@@ -1,7 +1,7 @@
 ---
 title: API reference
 status: active
-last_updated: 2026-12-07
+last_updated: 2026-12-28
 owner: team
 ---
 
@@ -18,6 +18,19 @@ Frontend types mirroring these schemas: `frontend/src/lib/api/types.ts`.
 |---|---|---|
 | GET | `/health` | `{"status":"ok"}` (liveness) |
 | GET | `/health/db` | `{"status":"ok","pgvector":"0.8.x"}` (readiness) |
+
+## Auth
+
+Spec: [features/authentication.md](../features/authentication.md). Login and protected routes
+come in later steps.
+
+| Method | Path | Body | Response |
+|---|---|---|---|
+| POST | `/auth/register` | `RegisterRequest` | `201 UserRead` · `409` email already registered · `422` invalid input |
+
+`RegisterRequest`: `{ email: email(≤320), password: str(8..128), full_name: str(1..200, trimmed) }`
+`UserRead`: `{ id: uuid, email, full_name, created_at }`. The email comes back lowercased.
+Responses never include the password or its hash.
 
 ## Documents
 

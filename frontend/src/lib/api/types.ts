@@ -1,5 +1,18 @@
 // Mirrors backend Pydantic schemas (backend/app/schemas). Keep in sync; see docs/api/README.md.
 
+export interface RegisterRequest {
+  email: string;
+  password: string; // 8..128 chars
+  full_name: string;
+}
+
+export interface UserRead {
+  id: string;
+  email: string;
+  full_name: string;
+  created_at: string;
+}
+
 export interface DocumentRead {
   id: string;
   title: string;

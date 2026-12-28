@@ -1,7 +1,7 @@
 ---
 title: Authentication (register, login)
 status: draft
-last_updated: 2026-12-23
+last_updated: 2026-12-28
 owner: team
 ---
 
@@ -27,7 +27,7 @@ Built in small steps (roadmap Phase 1):
 | Step | What | Status |
 |---|---|---|
 | 1 | `users` table + migration 0002 | done |
-| 2 | `POST /api/v1/auth/register`: validate, hash password, save | planned |
+| 2 | `POST /api/v1/auth/register`: validate, hash password, save | done |
 | 3 | `POST /api/v1/auth/login` returns a JWT; `GET /api/v1/auth/me` | planned |
 | 4 | `get_current_user` dependency to protect routes | planned |
 | 5 | Frontend register / login / logout pages | planned |
@@ -40,19 +40,25 @@ Academic profile fields (university, degree, semester, interests) come later in 
 
 ### Security notes
 
-- The plain password is never stored or logged; only a slow one-way hash (library choice and
-  ADR in Step 2).
+- The plain password is never stored or logged; only a slow one-way Argon2id hash
+  ([ADR-0005](../adr/0005-password-hashing.md)). Hashing runs in a worker thread so it doesn't
+  block the event loop.
+- Passwords are 8 to 128 characters and are never trimmed.
+- A duplicate email returns `409`. This reveals that the email has an account, which is
+  acceptable while there's no email verification. Revisit when password reset arrives.
 - Emails are normalised to lowercase before saving and lookup, so case variants can't create
   duplicate accounts.
 
 ## Acceptance criteria
 
 - [x] `users` table exists via migration; email is unique.
-- [ ] A student can register and log in; wrong passwords are rejected.
+- [x] A student can register; a duplicate email (any case) is rejected.
+- [ ] A student can log in; wrong passwords are rejected.
 - [ ] Protected routes reject requests without a valid token.
 - [ ] Frontend pages for register, login, logout.
 
 ## Related
 
-- Code: `backend/app/models/user.py`, `backend/alembic/versions/20261223_0002_create_users.py`
-- Docs updated: `architecture/database.md`, `CHANGELOG.md`
+- Code: `backend/app/models/user.py`, `backend/alembic/versions/20261223_0002_create_users.py`,
+  `backend/app/services/auth/`, `backend/app/schemas/auth.py`, `backend/app/api/v1/routes/auth.py`
+- Docs updated: `architecture/database.md`, `api/README.md`, `CHANGELOG.md`, ADR-0005

@@ -1,5 +1,7 @@
 """Checks the users table definition without needing a database."""
 
+from sqlalchemy import UniqueConstraint
+
 from app.models import Base, User
 
 
@@ -19,8 +21,8 @@ def test_users_columns_are_required() -> None:
 def test_email_is_unique() -> None:
     uniques = {
         tuple(c.name for c in con.columns)
-        for con in User.__table__.constraints
-        if con.__class__.__name__ == "UniqueConstraint"
+        for con in Base.metadata.tables["users"].constraints
+        if isinstance(con, UniqueConstraint)
     }
     assert ("email",) in uniques
 

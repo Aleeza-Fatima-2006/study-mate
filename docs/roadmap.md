@@ -1,7 +1,7 @@
 ---
 title: Roadmap
 status: active
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 owner: team
 ---
 
@@ -21,7 +21,7 @@ continues alongside, but per-user features build on Phase 1.
 Spec: [features/authentication.md](features/authentication.md)
 
 - [x] `users` table (migration 0002)
-- [ ] Register: `POST /api/v1/auth/register` with password hashing
+- [x] Register: `POST /api/v1/auth/register` with password hashing
 - [ ] Login (JWT) and `GET /api/v1/auth/me`
 - [ ] `get_current_user` dependency to protect routes
 - [ ] Frontend register / login / logout pages
