@@ -21,14 +21,22 @@ Frontend types mirroring these schemas: `frontend/src/lib/api/types.ts`.
 
 ## Auth
 
-Spec: [features/authentication.md](../features/authentication.md). Login and protected routes
-come in later steps.
+Spec: [features/authentication.md](../features/authentication.md). Sessions:
+[ADR-0006](../adr/0006-session-tokens.md).
 
 | Method | Path | Body | Response |
 |---|---|---|---|
 | POST | `/auth/register` | `RegisterRequest` | `201 UserRead` · `409` email already registered · `422` invalid input |
+| POST | `/auth/login` | `LoginRequest` | `200 UserRead` + `Set-Cookie: studymate_session=<JWT>; HttpOnly; SameSite=Lax` · `401` "Incorrect email or password" |
+| GET | `/auth/me` | - | `200 UserRead` · `401` "Not logged in" |
+| POST | `/auth/logout` | - | `204`, clears the cookie |
+
+The session is the `studymate_session` cookie, which only the backend can read or clear.
+Browsers must send requests with `credentials: "include"`, and the page's origin must be in
+`CORS_ORIGINS`. Login gives the same `401` for an unknown email and a wrong password.
 
 `RegisterRequest`: `{ email: email(≤320), password: str(8..128), full_name: str(1..200, trimmed) }`
+`LoginRequest`: `{ email: str, password: str }`
 `UserRead`: `{ id: uuid, email, full_name, created_at }`. The email comes back lowercased.
 Responses never include the password or its hash.
 

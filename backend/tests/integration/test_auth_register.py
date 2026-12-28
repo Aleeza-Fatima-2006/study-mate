@@ -1,53 +1,15 @@
 """POST /api/v1/auth/register against the real database (needs `make db-up` + `make migrate`)."""
 
-import uuid
-from collections.abc import AsyncIterator
-
 import pytest
-from httpx import ASGITransport, AsyncClient
-from sqlalchemy import delete, select
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
-from sqlalchemy.pool import NullPool
+from httpx import AsyncClient
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.core.config import get_settings
-from app.db.session import get_session
-from app.main import create_app
 from app.models import User
 from app.services.auth.passwords import verify_password
+from tests.integration.conftest import new_email
 
 pytestmark = pytest.mark.integration
-
-# Every test email uses this domain, so cleanup can never touch real accounts.
-TEST_DOMAIN = "register-test.example"
-
-
-@pytest.fixture
-async def sessions() -> AsyncIterator[async_sessionmaker[AsyncSession]]:
-    # NullPool: no connections are reused across the per-test event loops.
-    engine = create_async_engine(get_settings().database_url, poolclass=NullPool)
-    factory = async_sessionmaker(engine, expire_on_commit=False)
-    yield factory
-    async with factory() as s:
-        await s.execute(delete(User).where(User.email.like(f"%@{TEST_DOMAIN}")))
-        await s.commit()
-    await engine.dispose()
-
-
-@pytest.fixture
-async def api(sessions: async_sessionmaker[AsyncSession]) -> AsyncIterator[AsyncClient]:
-    app = create_app()
-
-    async def override() -> AsyncIterator[AsyncSession]:
-        async with sessions() as s:
-            yield s
-
-    app.dependency_overrides[get_session] = override
-    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
-        yield c
-
-
-def new_email() -> str:
-    return f"Student-{uuid.uuid4().hex[:8]}@{TEST_DOMAIN}"
 
 
 async def test_register_creates_user_with_hashed_password(

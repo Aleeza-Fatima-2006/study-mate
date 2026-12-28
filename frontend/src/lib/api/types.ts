@@ -6,6 +6,11 @@ export interface RegisterRequest {
   full_name: string;
 }
 
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
 export interface UserRead {
   id: string;
   email: string;

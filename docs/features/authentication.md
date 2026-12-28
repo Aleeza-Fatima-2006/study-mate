@@ -28,9 +28,9 @@ Built in small steps (roadmap Phase 1):
 |---|---|---|
 | 1 | `users` table + migration 0002 | done |
 | 2 | `POST /api/v1/auth/register`: validate, hash password, save | done |
-| 3 | `POST /api/v1/auth/login` returns a JWT; `GET /api/v1/auth/me` | planned |
-| 4 | `get_current_user` dependency to protect routes | planned |
-| 5 | Frontend register / login / logout pages | planned |
+| 3 | `POST /api/v1/auth/login` sets a JWT cookie; `GET /api/v1/auth/me`; `POST /api/v1/auth/logout` | done |
+| 4 | `get_current_user` dependency to protect routes | dependency done (`CurrentUser`); not yet applied to documents/chat |
+| 5 | Frontend register / login / logout pages | done |
 
 ### Data model
 
@@ -46,6 +46,9 @@ Academic profile fields (university, degree, semester, interests) come later in 
 - Passwords are 8 to 128 characters and are never trimmed.
 - A duplicate email returns `409`. This reveals that the email has an account, which is
   acceptable while there's no email verification. Revisit when password reset arrives.
+- Sessions are a JWT in an httpOnly, `SameSite=Lax` cookie ([ADR-0006](../adr/0006-session-tokens.md)).
+  The token holds only the user id. Unknown emails and wrong passwords get the same 401 and take
+  the same time (a dummy hash is verified).
 - Emails are normalised to lowercase before saving and lookup, so case variants can't create
   duplicate accounts.
 
@@ -53,12 +56,13 @@ Academic profile fields (university, degree, semester, interests) come later in 
 
 - [x] `users` table exists via migration; email is unique.
 - [x] A student can register; a duplicate email (any case) is rejected.
-- [ ] A student can log in; wrong passwords are rejected.
+- [x] A student can log in; wrong passwords are rejected.
 - [ ] Protected routes reject requests without a valid token.
-- [ ] Frontend pages for register, login, logout.
+- [x] Frontend pages for register, login, logout.
 
 ## Related
 
 - Code: `backend/app/models/user.py`, `backend/alembic/versions/20261223_0002_create_users.py`,
-  `backend/app/services/auth/`, `backend/app/schemas/auth.py`, `backend/app/api/v1/routes/auth.py`
-- Docs updated: `architecture/database.md`, `api/README.md`, `CHANGELOG.md`, ADR-0005
+  `backend/app/services/auth/`, `backend/app/schemas/auth.py`, `backend/app/api/v1/routes/auth.py`,
+  `backend/app/api/deps.py`, `frontend/src/components/auth/`, `frontend/src/app/{login,register}/`
+- Docs updated: `architecture/database.md`, `api/README.md`, `CHANGELOG.md`, `guides/configuration.md`, `architecture/frontend.md`, ADR-0005, ADR-0006

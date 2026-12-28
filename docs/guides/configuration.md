@@ -1,7 +1,7 @@
 ---
 title: Configuration
 status: active
-last_updated: 2026-12-07
+last_updated: 2026-12-28
 owner: team
 ---
 
@@ -19,6 +19,9 @@ it via `backend/app/core/config.py` (`Settings`); frontend via `frontend/src/lib
 | `CORS_ORIGINS` | `["http://localhost:3000"]` | JSON list of allowed origins |
 | `DATABASE_URL` | `postgresql+asyncpg://studymate:studymate@localhost:5433/studymate` | Async DSN |
 | `DB_ECHO` | `false` | Log SQL |
+| `AUTH_SECRET_KEY` | random per process in local/test; **required** in staging/production | Signs login tokens (ADR-0006). Make one with `python -c "import secrets; print(secrets.token_urlsafe(32))"`. Set it in `.env` so logins survive restarts. Changing it logs everyone out |
+| `AUTH_TOKEN_EXPIRE_MINUTES` | `10080` (7 days) | How long a login lasts |
+| `AUTH_COOKIE_NAME` | `studymate_session` | Name of the httpOnly session cookie. It's `Secure` (HTTPS only) in staging/production |
 | `ANTHROPIC_API_KEY` | - | Read by the SDK; alternative: `ant auth login` |
 | `ANTHROPIC_MODEL` | `claude-opus-5-5` | Claude model id |
 | `ANTHROPIC_EFFORT` | `medium` | `low` · `medium` · `high` · `xhigh` · `max` |

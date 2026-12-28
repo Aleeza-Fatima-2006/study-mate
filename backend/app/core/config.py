@@ -4,9 +4,11 @@ All config comes from environment variables (or the repo-root .env). Never read
 os.environ directly elsewhere; inject `Settings` via `get_settings()`.
 """
 
+import secrets
 from functools import lru_cache
-from typing import Literal
+from typing import Literal, Self
 
+from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 Effort = Literal["low", "medium", "high", "xhigh", "max"]
@@ -30,6 +32,12 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+asyncpg://studymate:studymate@localhost:5433/studymate"
     db_echo: bool = False
 
+    # --- Auth (ADR-0006) ---
+    # Signs login tokens. Required outside local/test; set it in .env so logins survive restarts.
+    auth_secret_key: SecretStr | None = None
+    auth_token_expire_minutes: int = 7 * 24 * 60  # 7 days
+    auth_cookie_name: str = "studymate_session"
+
     # --- LLM (Claude) ---
     # Credentials are resolved by the Anthropic SDK itself (ANTHROPIC_API_KEY or
     # an `ant auth login` profile). Do not add the key here.
@@ -43,6 +51,20 @@ class Settings(BaseSettings):
     rag_chunk_size: int = 1000
     rag_chunk_overlap: int = 150
     rag_top_k: int = 6
+
+    @model_validator(mode="after")
+    def _require_auth_secret(self) -> Self:
+        if self.auth_secret_key is None:
+            if self.environment in ("staging", "production"):
+                raise ValueError("AUTH_SECRET_KEY must be set outside local/test")
+            # Local/test fallback: random per process, so restarting the server logs everyone out.
+            self.auth_secret_key = SecretStr(secrets.token_urlsafe(32))
+        return self
+
+    @property
+    def auth_cookie_secure(self) -> bool:
+        """Send the session cookie only over HTTPS, except in local/test (plain http)."""
+        return self.environment in ("staging", "production")
 
 
 @lru_cache

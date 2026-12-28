@@ -22,9 +22,9 @@ Spec: [features/authentication.md](features/authentication.md)
 
 - [x] `users` table (migration 0002)
 - [x] Register: `POST /api/v1/auth/register` with password hashing
-- [ ] Login (JWT) and `GET /api/v1/auth/me`
-- [ ] `get_current_user` dependency to protect routes
-- [ ] Frontend register / login / logout pages
+- [x] Login (JWT cookie), `GET /api/v1/auth/me`, logout
+- [ ] Protect routes with `CurrentUser` (dependency exists; apply to documents/chat)
+- [x] Frontend register / login / logout pages
 
 ## Phase 2: courses and per-user material
 

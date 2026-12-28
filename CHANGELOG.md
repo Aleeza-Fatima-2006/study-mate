@@ -6,6 +6,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: 
 ## [Unreleased]
 
 ### Added
+- Login sessions: `POST /api/v1/auth/login` sets an httpOnly JWT cookie; `GET /api/v1/auth/me`,
+  `POST /api/v1/auth/logout`; `CurrentUser` dependency (ADR-0006, new dependency `PyJWT`).
+  New settings `AUTH_SECRET_KEY`, `AUTH_TOKEN_EXPIRE_MINUTES`, `AUTH_COOKIE_NAME`.
+- Frontend `/login` and `/register` pages and a header showing the logged-in user with a
+  "Log out" button.
 - `POST /api/v1/auth/register`: creates a student account; passwords stored as Argon2id hashes
   (ADR-0005, new dependency `argon2-cffi`).
 - `users` table (migration 0002) and `User` model: first step of authentication

@@ -15,6 +15,12 @@ class RegisterRequest(BaseModel):
     full_name: FullName
 
 
+class LoginRequest(BaseModel):
+    # Plain str, not EmailStr: a malformed email should get the same 401 as a wrong one.
+    email: Annotated[str, Field(min_length=1, max_length=320)]
+    password: Annotated[str, Field(min_length=1, max_length=128)]
+
+
 class UserRead(BaseModel):
     """Public view of a user. Never includes the password hash."""
 

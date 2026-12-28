@@ -1,7 +1,7 @@
 ---
 title: Frontend architecture
 status: active
-last_updated: 2026-12-07
+last_updated: 2026-12-28
 owner: team
 ---
 
@@ -15,7 +15,9 @@ Built as a standalone output for Docker.
 | Path | Purpose |
 |---|---|
 | `src/app/` | Routes and layouts. Server Components by default |
-| `src/components/<area>/` | UI components (`chat/chat-panel.tsx`) |
+| `src/components/<area>/` | UI components (`chat/chat-panel.tsx`, `auth/`) |
+| `src/components/auth/auth-provider.tsx` | `useAuth()`: current user, login, register, logout |
+| `src/app/login/`, `src/app/register/` | Auth pages (`auth/auth-form.tsx`) |
 | `src/lib/api/client.ts` | Typed fetch wrapper + SSE parser (`streamChat`) |
 | `src/lib/api/types.ts` | TS mirrors of backend Pydantic schemas |
 | `src/lib/env.ts` | Typed access to `NEXT_PUBLIC_*` env |
@@ -26,9 +28,16 @@ Client components call `src/lib/api/client.ts`, which talks to the backend at
 `NEXT_PUBLIC_API_URL`. Chat answers stream via SSE (`POST /api/v1/chat/stream`), parsed into
 `ChatEvent`s: `sources` → many `token` → `done` | `error`.
 
+## Auth
+
+The session is an httpOnly cookie set by the backend ([ADR-0006](../adr/0006-session-tokens.md)).
+The frontend never sees the token. `AuthProvider` (in the root layout) asks `/auth/me` once on
+load and keeps the user in React state. All API calls use `credentials: "include"`. Pages
+aren't guarded yet.
+
 ## Decisions pending
 
 - Server state library (TanStack Query vs Server Actions) once more endpoints exist.
 - Component library (e.g. shadcn/ui) when UI grows.
 - Markdown rendering of answers (citations as links).
-- Auth (affects middleware and API calls).
+- Route guarding for logged-out users (middleware vs. client redirect).
