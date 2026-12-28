@@ -32,8 +32,8 @@ Client components call `src/lib/api/client.ts`, which talks to the backend at
 
 The session is an httpOnly cookie set by the backend ([ADR-0006](../adr/0006-session-tokens.md)).
 The frontend never sees the token. `AuthProvider` (in the root layout) asks `/auth/me` once on
-load and keeps the user in React state. All API calls use `credentials: "include"`. Pages
-aren't guarded yet.
+load and keeps the user in React state. All API calls use `credentials: "include"`. The home
+page shows the chat only when logged in (`chat/chat-gate.tsx`); otherwise it links to log in.
 
 ## Decisions pending
 

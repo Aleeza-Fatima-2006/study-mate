@@ -16,14 +16,14 @@ continues alongside, but per-user features build on Phase 1.
 - Baseline RAG: chunking, embedder interface, pgvector retrieval, Claude streaming with citations
 - Docs system and Claude Code setup
 
-## Phase 1: accounts (in progress)
+## Phase 1: accounts (done)
 
 Spec: [features/authentication.md](features/authentication.md)
 
 - [x] `users` table (migration 0002)
 - [x] Register: `POST /api/v1/auth/register` with password hashing
 - [x] Login (JWT cookie), `GET /api/v1/auth/me`, logout
-- [ ] Protect routes with `CurrentUser` (dependency exists; apply to documents/chat)
+- [x] Protect `/chat` with `CurrentUser` (`/documents` waits for per-user documents in Phase 2)
 - [x] Frontend register / login / logout pages
 
 ## Phase 2: courses and per-user material

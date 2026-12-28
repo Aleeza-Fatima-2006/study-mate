@@ -1,4 +1,4 @@
-import { ChatPanel } from "@/components/chat/chat-panel";
+import { ChatGate } from "@/components/chat/chat-gate";
 
 export default function HomePage() {
   return (
@@ -7,7 +7,7 @@ export default function HomePage() {
         <h1 className="text-2xl font-semibold">Study Mate</h1>
         <p className="text-sm opacity-70">Ask questions about your study material.</p>
       </header>
-      <ChatPanel />
+      <ChatGate />
     </main>
   );
 }

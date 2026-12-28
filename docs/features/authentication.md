@@ -1,6 +1,6 @@
 ---
 title: Authentication (register, login)
-status: draft
+status: implemented
 last_updated: 2026-12-28
 owner: team
 ---
@@ -29,7 +29,7 @@ Built in small steps (roadmap Phase 1):
 | 1 | `users` table + migration 0002 | done |
 | 2 | `POST /api/v1/auth/register`: validate, hash password, save | done |
 | 3 | `POST /api/v1/auth/login` sets a JWT cookie; `GET /api/v1/auth/me`; `POST /api/v1/auth/logout` | done |
-| 4 | `get_current_user` dependency to protect routes | dependency done (`CurrentUser`); not yet applied to documents/chat |
+| 4 | `get_current_user` dependency to protect routes | done for `/chat`; `/documents` stays open until per-user documents (Phase 2) |
 | 5 | Frontend register / login / logout pages | done |
 
 ### Data model
@@ -57,7 +57,7 @@ Academic profile fields (university, degree, semester, interests) come later in 
 - [x] `users` table exists via migration; email is unique.
 - [x] A student can register; a duplicate email (any case) is rejected.
 - [x] A student can log in; wrong passwords are rejected.
-- [ ] Protected routes reject requests without a valid token.
+- [x] Protected routes (`/chat`) reject requests without a valid token.
 - [x] Frontend pages for register, login, logout.
 
 ## Related

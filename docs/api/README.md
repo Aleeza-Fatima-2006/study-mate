@@ -52,7 +52,10 @@ Responses never include the password or its hash.
 
 ## Chat stream
 
-`POST /chat/stream` body `{ "question": "..." }` → `text/event-stream`:
+`POST /chat/stream` body `{ "question": "..." }` → `text/event-stream`.
+**Requires login:** every `/chat` route returns `401 {"detail":"Not logged in"}` without a
+valid session cookie.
+
 
 | Event | Data | When |
 |---|---|---|

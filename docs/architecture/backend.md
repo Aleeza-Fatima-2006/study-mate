@@ -31,7 +31,8 @@ in tests.
 - App factory `create_app()` in `app/main.py`; routers versioned under `/api/v1`.
 - One DB session per request (`DbSession` dependency); services commit explicitly.
 - Dependencies via `Annotated[T, Depends(...)]`.
-- A route that needs the logged-in user takes `user: CurrentUser` (`app/api/deps.py`). Auth: `services/auth/` (ADR-0005, ADR-0006).
+- A route that needs the logged-in user takes `user: CurrentUser` (`app/api/deps.py`). A whole
+  router can require login via `dependencies=[Depends(get_current_user)]` in `router.py` (`/chat` does). Auth: `services/auth/` (ADR-0005, ADR-0006).
 - Settings cached via `get_settings()`; tests override env before import (`tests/conftest.py`).
 
 ## Adding an endpoint (checklist)

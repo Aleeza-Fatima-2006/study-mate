@@ -23,6 +23,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: 
 - Documentation system: architecture docs, ADRs 0001-0004, API reference, guides, templates.
 
 ### Changed
+- `/chat` routes now require login (`401` otherwise). The home page asks logged-out visitors to
+  log in instead of showing the chat.
 - Roadmap reorganised into phases: accounts (Phase 1) now come before courses and RAG quality.
 
 ### Fixed
