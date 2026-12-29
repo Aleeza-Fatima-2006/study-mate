@@ -18,6 +18,24 @@ export interface UserRead {
   created_at: string;
 }
 
+export interface ProfileRead {
+  email: string;
+  full_name: string;
+  university: string | null;
+  degree: string | null;
+  semester: number | null; // 1..12
+  interests: string[];
+}
+
+/** PATCH: send only the fields to change; null clears one (except full_name). */
+export interface ProfileUpdate {
+  full_name?: string;
+  university?: string | null;
+  degree?: string | null;
+  semester?: number | null;
+  interests?: string[];
+}
+
 export interface DocumentRead {
   id: string;
   title: string;

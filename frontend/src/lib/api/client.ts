@@ -4,6 +4,8 @@ import type {
   DocumentCreate,
   DocumentRead,
   LoginRequest,
+  ProfileRead,
+  ProfileUpdate,
   RegisterRequest,
   UserRead,
 } from "./types";
@@ -83,6 +85,9 @@ export const api = {
   login: (body: LoginRequest) =>
     request<UserRead>("/auth/login", { method: "POST", body: JSON.stringify(body) }),
   logout: () => request<void>("/auth/logout", { method: "POST" }),
+  getProfile: () => request<ProfileRead>("/profile"),
+  updateProfile: (body: ProfileUpdate) =>
+    request<ProfileRead>("/profile", { method: "PATCH", body: JSON.stringify(body) }),
   /** The logged-in user, or null if not logged in. */
   me: async (): Promise<UserRead | null> => {
     try {

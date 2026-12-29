@@ -30,6 +30,9 @@ export function UserMenu() {
         Logged in as <span className="font-medium">{user.full_name}</span>{" "}
         <span className="opacity-60">({user.email})</span>
       </span>
+      <Link href="/profile" className="underline">
+        Profile
+      </Link>
       <button
         type="button"
         onClick={async () => {

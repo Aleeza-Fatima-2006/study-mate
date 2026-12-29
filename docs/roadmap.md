@@ -1,7 +1,7 @@
 ---
 title: Roadmap
 status: active
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 owner: team
 ---
 
@@ -26,11 +26,15 @@ Spec: [features/authentication.md](features/authentication.md)
 - [x] Protect `/chat` with `CurrentUser` (`/documents` waits for per-user documents in Phase 2)
 - [x] Frontend register / login / logout pages
 
-## Phase 2: courses and per-user material
+## Phase 2: profile, subjects and private material (in progress)
 
-- [ ] Student profile (university, degree, semester, interests)
-- [ ] Courses; link `documents` to a user and course (per-user scoping)
-- [ ] File upload + parsing (PDF, DOCX, Markdown)
+Spec: [features/subjects-and-semesters.md](features/subjects-and-semesters.md)
+
+- [x] Student profile (university, degree, semester, interests)
+- [ ] Subjects (semester and self-study); documents belong to a user and a subject
+- [ ] One saved chat per subject, remembering recent messages
+- [ ] Semester change review (keep / delete chat / delete everything)
+- [ ] File upload + parsing (PDF, DOCX, Markdown), text only
 
 ## Phase 3: RAG quality
 
@@ -41,7 +45,6 @@ Spec: [features/authentication.md](features/authentication.md)
 
 ## Later
 
-- [ ] Conversations (multi-turn history)
 - [ ] Study features: quizzes, flashcards, summaries (structured outputs)
 - [ ] Prompt caching and cost tracking
 - [ ] CI (lint, tests, build), deployment

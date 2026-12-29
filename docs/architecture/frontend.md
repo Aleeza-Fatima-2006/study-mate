@@ -1,7 +1,7 @@
 ---
 title: Frontend architecture
 status: active
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 owner: team
 ---
 
@@ -18,6 +18,8 @@ Built as a standalone output for Docker.
 | `src/components/<area>/` | UI components (`chat/chat-panel.tsx`, `auth/`) |
 | `src/components/auth/auth-provider.tsx` | `useAuth()`: current user, login, register, logout |
 | `src/app/login/`, `src/app/register/` | Auth pages (`auth/auth-form.tsx`) |
+| `src/app/profile/` | Profile page (`profile/profile-form.tsx`) |
+| `src/components/auth/require-login.tsx` | `<RequireLogin what="...">`: shows children only when logged in, else log-in links |
 | `src/lib/api/client.ts` | Typed fetch wrapper + SSE parser (`streamChat`) |
 | `src/lib/api/types.ts` | TS mirrors of backend Pydantic schemas |
 | `src/lib/env.ts` | Typed access to `NEXT_PUBLIC_*` env |

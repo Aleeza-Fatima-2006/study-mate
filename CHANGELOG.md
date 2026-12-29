@@ -6,6 +6,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: 
 ## [Unreleased]
 
 ### Added
+- Student profile: `GET/PATCH /api/v1/profile` (university, degree, semester 1–12, interests;
+  migration 0003) and a `/profile` page linked from the header.
+- Alembic autogenerate now ignores raw-SQL indexes (the HNSW index) instead of trying to drop
+  them (`RAW_SQL_INDEXES` in `backend/alembic/env.py`).
+- Feature spec `docs/features/subjects-and-semesters.md` (Phase 2).
 - Login sessions: `POST /api/v1/auth/login` sets an httpOnly JWT cookie; `GET /api/v1/auth/me`,
   `POST /api/v1/auth/logout`; `CurrentUser` dependency (ADR-0006, new dependency `PyJWT`).
   New settings `AUTH_SECRET_KEY`, `AUTH_TOKEN_EXPIRE_MINUTES`, `AUTH_COOKIE_NAME`.
@@ -23,6 +28,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: 
 - Documentation system: architecture docs, ADRs 0001-0004, API reference, guides, templates.
 
 ### Changed
+- Roadmap Phase 2 is now profile, subjects (semester and self-study), a chat per subject, the
+  semester review and file upload. Conversations moved in from "Later".
 - `/chat` routes now require login (`401` otherwise). The home page asks logged-out visitors to
   log in instead of showing the chat.
 - Roadmap reorganised into phases: accounts (Phase 1) now come before courses and RAG quality.

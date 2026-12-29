@@ -1,7 +1,7 @@
 ---
 title: API reference
 status: active
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 owner: team
 ---
 
@@ -39,6 +39,21 @@ Browsers must send requests with `credentials: "include"`, and the page's origin
 `LoginRequest`: `{ email: str, password: str }`
 `UserRead`: `{ id: uuid, email, full_name, created_at }`. The email comes back lowercased.
 Responses never include the password or its hash.
+
+## Profile
+
+Requires login (`401` otherwise).
+
+| Method | Path | Body | Response |
+|---|---|---|---|
+| GET | `/profile` | - | `200 ProfileRead` |
+| PATCH | `/profile` | `ProfileUpdate` | `200 ProfileRead` · `422` invalid input |
+
+`ProfileRead`: `{ email, full_name, university: str|null, degree: str|null, semester: int(1..12)|null, interests: str[] }`
+`ProfileUpdate`: any subset of `{ full_name: str(1..200), university: str(≤200)|null, degree: str(≤200)|null, semester: int(1..12)|null, interests: str(1..50)[] (≤20) }`.
+Only the fields sent are changed, and `null` clears a field. Text is trimmed, blank
+university/degree become `null`, and interests are deduplicated ignoring case. Email can't be
+changed here (unknown fields are ignored).
 
 ## Documents
 
