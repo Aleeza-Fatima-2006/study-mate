@@ -61,6 +61,7 @@ export interface SubjectUpdate {
 
 export interface DocumentRead {
   id: string;
+  subject_id: string;
   title: string;
   source: string | null;
   created_at: string;

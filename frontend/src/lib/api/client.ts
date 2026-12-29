@@ -111,17 +111,24 @@ export const api = {
       throw err;
     }
   },
-  listDocuments: () => request<DocumentRead[]>("/documents"),
-  createDocument: (body: DocumentCreate) =>
-    request<DocumentRead>("/documents", { method: "POST", body: JSON.stringify(body) }),
+  listDocuments: (subjectId: string) =>
+    request<DocumentRead[]>(`/subjects/${encodeURIComponent(subjectId)}/documents`),
+  createDocument: (subjectId: string, body: DocumentCreate) =>
+    request<DocumentRead>(`/subjects/${encodeURIComponent(subjectId)}/documents`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  deleteDocument: (id: string) =>
+    request<void>(`/documents/${encodeURIComponent(id)}`, { method: "DELETE" }),
 };
 
-/** POST a question and yield parsed SSE events from /chat/stream. */
+/** POST a question about one subject and yield parsed SSE events from its chat stream. */
 export async function* streamChat(
+  subjectId: string,
   question: string,
   signal?: AbortSignal,
 ): AsyncGenerator<ChatEvent> {
-  const res = await fetch(`${BASE}/chat/stream`, {
+  const res = await fetch(`${BASE}/subjects/${encodeURIComponent(subjectId)}/chat/stream`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ question }),

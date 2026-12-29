@@ -20,7 +20,7 @@ Built as a standalone output for Docker.
 | `src/app/login/`, `src/app/register/` | Auth pages (`auth/auth-form.tsx`) |
 | `src/app/profile/` | Profile page (`profile/profile-form.tsx`) |
 | `src/app/page.tsx` | Home: the student's subjects by group and an "Add subject" form (`subjects/subject-dashboard.tsx`) |
-| `src/app/subjects/[id]/` | One subject: rename, delete (`subjects/subject-detail.tsx`); notes and chat arrive in Steps 3–4 |
+| `src/app/subjects/[id]/` | One subject: notes (`documents/notes-panel.tsx`), its chat (`chat/chat-panel.tsx`), rename, delete (`subjects/subject-detail.tsx`) |
 | `src/components/auth/require-login.tsx` | `<RequireLogin what="...">`: shows children only when logged in, else log-in links |
 | `src/lib/api/client.ts` | Typed fetch wrapper + SSE parser (`streamChat`) |
 | `src/lib/api/types.ts` | TS mirrors of backend Pydantic schemas |
@@ -29,7 +29,7 @@ Built as a standalone output for Docker.
 ## Data flow
 
 Client components call `src/lib/api/client.ts`, which talks to the backend at
-`NEXT_PUBLIC_API_URL`. Chat answers stream via SSE (`POST /api/v1/chat/stream`), parsed into
+`NEXT_PUBLIC_API_URL`. Chat answers stream via SSE (`POST /api/v1/subjects/{id}/chat/stream`), parsed into
 `ChatEvent`s: `sources` → many `token` → `done` | `error`.
 
 ## Auth

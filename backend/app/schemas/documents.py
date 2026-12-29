@@ -16,6 +16,7 @@ class DocumentRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: uuid.UUID
+    subject_id: uuid.UUID
     title: str
     source: str | None
     created_at: datetime

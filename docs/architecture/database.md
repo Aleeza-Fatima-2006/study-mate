@@ -38,8 +38,12 @@ erDiagram
     timestamptz updated_at
   }
   documents ||--o{ chunks : has
+  users ||--o{ documents : owns
+  subjects ||--o{ documents : contains
   documents {
     uuid id PK
+    uuid user_id FK
+    uuid subject_id FK
     varchar title
     varchar source
     jsonb metadata
@@ -60,13 +64,13 @@ erDiagram
 
 | Table | Purpose | Notes |
 |---|---|---|
-| `documents` | One ingested source (notes, a PDF, ...) | `metadata` JSONB for source-specific fields |
+| `documents` | One note of a student, inside one subject (pasted text; later a parsed file) | `user_id` and `subject_id` NOT NULL, `ON DELETE CASCADE` from both. `user_id` repeats the subject's owner on purpose, as a second filter in retrieval. `metadata` JSONB for source-specific fields |
 | `chunks` | Retrieval unit: a piece of a document + its embedding | `ON DELETE CASCADE` from documents |
 | `users` | A student account plus their academic profile | `email` unique, stored lowercased by the auth service; only a password hash is stored, never the password. Profile columns (`university`, `degree`, `semester` 1–12 via `ck_users_semester_range`, `interests` text array, default `{}`) are optional |
 
 | `subjects` | A subject a student studies | `kind` is `semester` (has a `semester` 1–12, copied from the profile at creation) or `self_study` (no semester), enforced by `ck_subjects_semester_matches_kind`. `archived` = kept after a semester review. `ON DELETE CASCADE` from users |
 
-`documents` are not yet linked to users or subjects. That comes in Phase 2 Step 3.
+
 
 ## Indexes
 
@@ -75,6 +79,8 @@ erDiagram
 | `uq_users_email` | unique(email) | One account per email; fast lookup at login |
 | `ix_subjects_user_id` | btree(user_id) | List a student's subjects |
 | `uq_subjects_user_group_name` | unique(user_id, kind, coalesce(semester, 0), lower(name)) | No duplicate subject name (ignoring case) within one group, e.g. semester 3 or self-study |
+| `ix_documents_user_id` | btree(user_id) | Ownership checks |
+| `ix_documents_subject_id` | btree(subject_id) | A subject's notes; retrieval filter |
 | `ix_chunks_document_id` | btree(document_id) | Fetch/delete a document's chunks |
 | `ix_chunks_embedding_hnsw` | `hnsw (embedding vector_cosine_ops)`, m=16, ef_construction=64 | ANN cosine search |
 
@@ -94,6 +100,7 @@ re-embedding all chunks.
 | 0002 | `20261223_0002_create_users.py` | users table (auth) |
 | 0003 | `20261229_0003_add_profile_columns_to_users.py` | profile columns on users + semester CHECK |
 | 0004 | `20261229_0004_create_subjects_table.py` | subjects table, its CHECKs and indexes |
+| 0005 | `20261229_0005_link_documents_to_users_and_subjects.py` | documents.user_id / subject_id (NOT NULL, FKs, indexes). **Deletes ownerless pre-Phase-2 documents**; downgrade can't restore them |
 
 Rules: see `.claude/rules/database.md`. Workflow: `/db-migration`.
 

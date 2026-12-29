@@ -75,21 +75,28 @@ that it exists.
 `group` is worked out per request: `current` means the subject's semester is the profile's
 semester.
 
-## Documents
+## Documents (notes)
+
+Requires login. A note belongs to one subject of one student. Another student's subject or note
+is `404` ("Subject not found" / "Document not found").
 
 | Method | Path | Body | Response |
 |---|---|---|---|
-| POST | `/documents` | `DocumentCreate` | `201 DocumentRead` (chunks + embeds the text) |
-| GET | `/documents?limit=50&offset=0` | - | `DocumentRead[]` |
+| POST | `/subjects/{id}/documents` | `DocumentCreate` | `201 DocumentRead` (chunks + embeds the text) · `404` |
+| GET | `/subjects/{id}/documents` | - | `DocumentRead[]`, newest first · `404` |
+| DELETE | `/documents/{id}` | - | `204`, removes the note and its chunks · `404` |
 
 `DocumentCreate`: `{ title: str(1..500), text: str, source?: str, metadata?: object }`
-`DocumentRead`: `{ id: uuid, title, source, created_at }`
+`DocumentRead`: `{ id: uuid, subject_id: uuid, title, source, created_at }`
+
+The old open `GET/POST /documents` endpoints are removed.
 
 ## Chat stream
 
-`POST /chat/stream` body `{ "question": "..." }` → `text/event-stream`.
-**Requires login:** every `/chat` route returns `401 {"detail":"Not logged in"}` without a
-valid session cookie.
+`POST /subjects/{id}/chat/stream` body `{ "question": "..." }` → `text/event-stream`.
+Answers come **only from that subject's notes**. Requires login (`401`), and another
+student's subject is `404`. The old `POST /chat/stream` is removed. Saved history and memory
+come in Phase 2 Step 4.
 
 
 | Event | Data | When |
@@ -97,7 +104,7 @@ valid session cookie.
 | `sources` | `SourceRef[]`: `{id, chunk_id, document_id, document_title, score, preview}` | once, first |
 | `token` | `{ "text": "..." }` | many |
 | `done` | `{}` | once, last |
-| `error` | `{ "message": "..." }` | on LLM failure (stream then ends) |
+| `error` | `{ "message": "..." }` | on any failure after the stream started, e.g. LLM error or missing API credentials ("The assistant is unavailable right now."). The stream then ends |
 
 `id` in `SourceRef` is the citation number the model uses (`[1]`, `[2]`, ...).
 

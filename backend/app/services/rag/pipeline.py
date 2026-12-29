@@ -1,5 +1,6 @@
 """End-to-end RAG answer: embed query -> retrieve -> prompt -> stream from Claude."""
 
+import uuid
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
 
@@ -18,10 +19,21 @@ class RagResult:
     tokens: AsyncIterator[str]
 
 
-async def answer(session: AsyncSession, embedder: Embedder, question: str) -> RagResult:
+async def answer(
+    session: AsyncSession,
+    embedder: Embedder,
+    question: str,
+    *,
+    user_id: uuid.UUID,
+    subject_id: uuid.UUID,
+) -> RagResult:
+    """Answer from one subject's notes only. The caller must have checked the subject is
+    the user's (services/subjects/service.get_subject)."""
     settings = get_settings()
     [query_vec] = await embedder.embed([question], input_type="query")
-    sources = await search_chunks(session, query_vec, top_k=settings.rag_top_k)
+    sources = await search_chunks(
+        session, query_vec, top_k=settings.rag_top_k, user_id=user_id, subject_id=subject_id
+    )
 
     user_message = build_rag_user_message(
         question, [(i + 1, s.content) for i, s in enumerate(sources)]

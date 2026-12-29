@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { ChatPanel } from "@/components/chat/chat-panel";
+import { NotesPanel } from "@/components/documents/notes-panel";
 import { ApiError, api } from "@/lib/api/client";
 import type { SubjectRead } from "@/lib/api/types";
 
@@ -20,7 +22,7 @@ function describe(s: SubjectRead): string {
     : `Semester ${s.semester}`;
 }
 
-/** One subject: its name (rename), delete, and, in later steps, its notes and chat. */
+/** One subject: its notes, its chat, rename and delete. */
 export function SubjectDetail({ id }: { id: string }) {
   const router = useRouter();
   const [subject, setSubject] = useState<SubjectRead | null>(null);
@@ -144,9 +146,13 @@ export function SubjectDetail({ id }: { id: string }) {
         </p>
       )}
 
-      <p className="rounded-md border border-dashed border-neutral-300 px-4 py-3 text-sm opacity-70 dark:border-neutral-700">
-        Notes and this subject&apos;s chat are coming next.
-      </p>
+      <NotesPanel subjectId={subject.id} />
+
+      <section className="flex flex-col gap-3">
+        <h2 className="text-lg font-semibold">Chat</h2>
+        <p className="text-sm opacity-60">Answers come only from this subject&apos;s notes.</p>
+        <ChatPanel subjectId={subject.id} />
+      </section>
 
       <div className="flex gap-4 text-sm">
         {!renaming && (
