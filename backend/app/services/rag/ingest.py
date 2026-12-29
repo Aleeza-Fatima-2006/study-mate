@@ -1,5 +1,6 @@
 """Ingestion: raw text -> Document + embedded Chunks in Postgres."""
 
+import uuid
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -17,6 +18,8 @@ async def ingest_text(
     session: AsyncSession,
     embedder: Embedder,
     *,
+    user_id: uuid.UUID,
+    subject_id: uuid.UUID,
     title: str,
     text: str,
     source: str | None = None,
@@ -28,7 +31,13 @@ async def ingest_text(
     )
     vectors = await embedder.embed([p.content for p in pieces], input_type="document")
 
-    document = Document(title=title, source=source, metadata_=metadata or {})
+    document = Document(
+        user_id=user_id,
+        subject_id=subject_id,
+        title=title,
+        source=source,
+        metadata_=metadata or {},
+    )
     document.chunks = [
         Chunk(chunk_index=p.index, content=p.content, embedding=v)
         for p, v in zip(pieces, vectors, strict=True)
@@ -36,5 +45,10 @@ async def ingest_text(
     session.add(document)
     await session.commit()
     await session.refresh(document)
-    log.info("rag.ingested", document_id=str(document.id), chunks=len(pieces))
+    log.info(
+        "rag.ingested",
+        document_id=str(document.id),
+        subject_id=str(subject_id),
+        chunks=len(pieces),
+    )
     return document

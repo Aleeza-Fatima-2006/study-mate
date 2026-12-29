@@ -1,4 +1,8 @@
-"""RAG corpus tables: a Document is split into many Chunks, each with an embedding."""
+"""RAG corpus tables: a Document is split into many Chunks, each with an embedding.
+
+Every document belongs to one student (`user_id`) and one of their subjects (`subject_id`);
+retrieval only ever searches inside one subject (services/rag/retriever.py).
+"""
 
 import uuid
 from typing import Any
@@ -17,6 +21,17 @@ EMBEDDING_DIM = get_settings().embedding_dim
 class Document(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     __tablename__ = "documents"
 
+    # user_id duplicates subject.user_id on purpose: ownership checks and retrieval can filter
+    # on it directly, as a second guard against leaking another student's notes.
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    subject_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("subjects.id", ondelete="CASCADE"),
+        index=True,
+        nullable=False,
+    )
     title: Mapped[str] = mapped_column(String(500), nullable=False)
     source: Mapped[str | None] = mapped_column(String(1000))
     metadata_: Mapped[dict[str, Any]] = mapped_column(

@@ -19,6 +19,16 @@ if config.config_file_name is not None:
 
 target_metadata = Base.metadata
 
+# Indexes created with raw SQL in migrations (pgvector HNSW). They aren't in the models, so
+# without this autogenerate would emit a DROP for them in every new migration.
+RAW_SQL_INDEXES = {"ix_chunks_embedding_hnsw"}
+
+
+def include_object(
+    obj: object, name: str | None, type_: str, reflected: bool, compare_to: object
+) -> bool:
+    return not (type_ == "index" and reflected and name in RAW_SQL_INDEXES)
+
 
 def run_migrations_offline() -> None:
     context.configure(
@@ -27,13 +37,19 @@ def run_migrations_offline() -> None:
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
         compare_type=True,
+        include_object=include_object,
     )
     with context.begin_transaction():
         context.run_migrations()
 
 
 def do_run_migrations(connection: Connection) -> None:
-    context.configure(connection=connection, target_metadata=target_metadata, compare_type=True)
+    context.configure(
+        connection=connection,
+        target_metadata=target_metadata,
+        compare_type=True,
+        include_object=include_object,
+    )
     with context.begin_transaction():
         context.run_migrations()
 

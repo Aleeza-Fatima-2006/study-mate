@@ -1,7 +1,7 @@
 ---
 title: Backend architecture
 status: active
-last_updated: 2026-12-07
+last_updated: 2026-12-28
 owner: team
 ---
 
@@ -14,7 +14,8 @@ Dependencies managed by `uv` (`backend/pyproject.toml`).
 
 | Layer | Path | Responsibility | May import |
 |---|---|---|---|
-| API | `app/api/v1/routes/` | HTTP: validate input, call service, shape response, map errors | schemas, services, db.session |
+| API | `app/api/v1/routes/` | HTTP: validate input, call service, shape response, map errors | schemas, services, db.session, api.deps |
+| API deps | `app/api/deps.py` | Shared route dependencies: `CurrentUser` (logged-in user from the session cookie, else 401) | services, db.session |
 | Schemas | `app/schemas/` | Pydantic request/response contracts | - |
 | Services | `app/services/` | Business logic, orchestration, external calls | models, core |
 | Models | `app/models/` | SQLAlchemy ORM tables | core |
@@ -30,6 +31,8 @@ in tests.
 - App factory `create_app()` in `app/main.py`; routers versioned under `/api/v1`.
 - One DB session per request (`DbSession` dependency); services commit explicitly.
 - Dependencies via `Annotated[T, Depends(...)]`.
+- A route that needs the logged-in user takes `user: CurrentUser` (`app/api/deps.py`). A whole
+  router can require login via `dependencies=[Depends(get_current_user)]` in `router.py` (`/chat` does). Auth: `services/auth/` (ADR-0005, ADR-0006).
 - Settings cached via `get_settings()`; tests override env before import (`tests/conftest.py`).
 
 ## Adding an endpoint (checklist)
