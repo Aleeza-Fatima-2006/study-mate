@@ -26,6 +26,17 @@ erDiagram
     timestamptz created_at
     timestamptz updated_at
   }
+  users ||--o{ subjects : studies
+  subjects {
+    uuid id PK
+    uuid user_id FK
+    varchar name
+    varchar kind
+    smallint semester
+    boolean archived
+    timestamptz created_at
+    timestamptz updated_at
+  }
   documents ||--o{ chunks : has
   documents {
     uuid id PK
@@ -53,13 +64,17 @@ erDiagram
 | `chunks` | Retrieval unit: a piece of a document + its embedding | `ON DELETE CASCADE` from documents |
 | `users` | A student account plus their academic profile | `email` unique, stored lowercased by the auth service; only a password hash is stored, never the password. Profile columns (`university`, `degree`, `semester` 1–12 via `ck_users_semester_range`, `interests` text array, default `{}`) are optional |
 
-`users` is not yet linked to `documents`; per-user scoping comes with subjects (roadmap Phase 2).
+| `subjects` | A subject a student studies | `kind` is `semester` (has a `semester` 1–12, copied from the profile at creation) or `self_study` (no semester), enforced by `ck_subjects_semester_matches_kind`. `archived` = kept after a semester review. `ON DELETE CASCADE` from users |
+
+`documents` are not yet linked to users or subjects. That comes in Phase 2 Step 3.
 
 ## Indexes
 
 | Index | Definition | Why |
 |---|---|---|
 | `uq_users_email` | unique(email) | One account per email; fast lookup at login |
+| `ix_subjects_user_id` | btree(user_id) | List a student's subjects |
+| `uq_subjects_user_group_name` | unique(user_id, kind, coalesce(semester, 0), lower(name)) | No duplicate subject name (ignoring case) within one group, e.g. semester 3 or self-study |
 | `ix_chunks_document_id` | btree(document_id) | Fetch/delete a document's chunks |
 | `ix_chunks_embedding_hnsw` | `hnsw (embedding vector_cosine_ops)`, m=16, ef_construction=64 | ANN cosine search |
 
@@ -78,6 +93,7 @@ re-embedding all chunks.
 | 0001 | `20261207_0001_initial_rag_schema.py` | vector extension, documents, chunks, HNSW index |
 | 0002 | `20261223_0002_create_users.py` | users table (auth) |
 | 0003 | `20261229_0003_add_profile_columns_to_users.py` | profile columns on users + semester CHECK |
+| 0004 | `20261229_0004_create_subjects_table.py` | subjects table, its CHECKs and indexes |
 
 Rules: see `.claude/rules/database.md`. Workflow: `/db-migration`.
 

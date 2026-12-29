@@ -19,6 +19,8 @@ Built as a standalone output for Docker.
 | `src/components/auth/auth-provider.tsx` | `useAuth()`: current user, login, register, logout |
 | `src/app/login/`, `src/app/register/` | Auth pages (`auth/auth-form.tsx`) |
 | `src/app/profile/` | Profile page (`profile/profile-form.tsx`) |
+| `src/app/page.tsx` | Home: the student's subjects by group and an "Add subject" form (`subjects/subject-dashboard.tsx`) |
+| `src/app/subjects/[id]/` | One subject: rename, delete (`subjects/subject-detail.tsx`); notes and chat arrive in Steps 3–4 |
 | `src/components/auth/require-login.tsx` | `<RequireLogin what="...">`: shows children only when logged in, else log-in links |
 | `src/lib/api/client.ts` | Typed fetch wrapper + SSE parser (`streamChat`) |
 | `src/lib/api/types.ts` | TS mirrors of backend Pydantic schemas |
@@ -34,8 +36,8 @@ Client components call `src/lib/api/client.ts`, which talks to the backend at
 
 The session is an httpOnly cookie set by the backend ([ADR-0006](../adr/0006-session-tokens.md)).
 The frontend never sees the token. `AuthProvider` (in the root layout) asks `/auth/me` once on
-load and keeps the user in React state. All API calls use `credentials: "include"`. The home
-page shows the chat only when logged in (`chat/chat-gate.tsx`); otherwise it links to log in.
+load and keeps the user in React state. All API calls use `credentials: "include"`. Pages that
+need login wrap their content in `<RequireLogin>`.
 
 ## Decisions pending
 

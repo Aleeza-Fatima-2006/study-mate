@@ -7,6 +7,9 @@ import type {
   ProfileRead,
   ProfileUpdate,
   RegisterRequest,
+  SubjectCreate,
+  SubjectRead,
+  SubjectUpdate,
   UserRead,
 } from "./types";
 
@@ -88,6 +91,17 @@ export const api = {
   getProfile: () => request<ProfileRead>("/profile"),
   updateProfile: (body: ProfileUpdate) =>
     request<ProfileRead>("/profile", { method: "PATCH", body: JSON.stringify(body) }),
+  listSubjects: () => request<SubjectRead[]>("/subjects"),
+  getSubject: (id: string) => request<SubjectRead>(`/subjects/${encodeURIComponent(id)}`),
+  createSubject: (body: SubjectCreate) =>
+    request<SubjectRead>("/subjects", { method: "POST", body: JSON.stringify(body) }),
+  renameSubject: (id: string, body: SubjectUpdate) =>
+    request<SubjectRead>(`/subjects/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: JSON.stringify(body),
+    }),
+  deleteSubject: (id: string) =>
+    request<void>(`/subjects/${encodeURIComponent(id)}`, { method: "DELETE" }),
   /** The logged-in user, or null if not logged in. */
   me: async (): Promise<UserRead | null> => {
     try {

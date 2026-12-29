@@ -36,6 +36,29 @@ export interface ProfileUpdate {
   interests?: string[];
 }
 
+export type SubjectKind = "semester" | "self_study";
+/** current = this semester's university subject · previous = another semester's. */
+export type SubjectGroup = "current" | "self_study" | "previous";
+
+export interface SubjectRead {
+  id: string;
+  name: string;
+  kind: SubjectKind;
+  semester: number | null;
+  archived: boolean;
+  group: SubjectGroup;
+  created_at: string;
+}
+
+export interface SubjectCreate {
+  name: string;
+  kind: SubjectKind;
+}
+
+export interface SubjectUpdate {
+  name: string;
+}
+
 export interface DocumentRead {
   id: string;
   title: string;

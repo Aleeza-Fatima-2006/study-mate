@@ -30,7 +30,7 @@ Built in steps, each committed separately:
 | Step | What | Status |
 |---|---|---|
 | 1 | Profile: columns on `users` (migration 0003), `GET/PATCH /profile`, `/profile` page | done |
-| 2 | Subjects: `subjects` table (0004), CRUD, home page lists subjects | planned |
+| 2 | Subjects: `subjects` table (0004), CRUD, home page lists subjects | done |
 | 3 | Private notes: `documents.user_id` + `subject_id` (0005), retrieval scoped to the subject | planned |
 | 4 | Chat per subject: `chat_messages` (0006), saved history, recent messages sent to Claude | planned |
 | 5 | Semester change review: `/semester/review` API and wizard | planned |
@@ -78,7 +78,7 @@ Every query filters by the logged-in user. Another student's subject, note or ch
 ## Acceptance criteria
 
 - [x] A student can view and edit their profile.
-- [ ] A student can create, rename and delete subjects of both kinds.
+- [x] A student can create, rename and delete subjects of both kinds.
 - [ ] Notes and chat are private: another student gets 404 and never sees them in retrieval.
 - [ ] Each subject's chat is saved and remembers recent messages.
 - [ ] Changing semester prompts for new subjects and a per-subject keep / delete chat /
