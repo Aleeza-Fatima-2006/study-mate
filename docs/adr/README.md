@@ -1,7 +1,7 @@
 ---
 title: Architecture Decision Records
 status: active
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 owner: team
 ---
 
@@ -17,4 +17,4 @@ New ADR: `/adr <title>` or copy [0000-template.md](0000-template.md).
 | [0003](0003-pgvector-for-vector-search.md) | pgvector for vector search | Accepted |
 | [0004](0004-embedding-provider.md) | Embedding provider | Proposed |
 | [0005](0005-password-hashing.md) | Password hashing with Argon2id (argon2-cffi) | Accepted |
-| [0006](0006-session-tokens.md) | Login sessions as a JWT in an httpOnly cookie | Proposed |
+| [0006](0006-session-tokens.md) | Login sessions as a JWT in an httpOnly cookie | Accepted |

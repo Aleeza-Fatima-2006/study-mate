@@ -1,6 +1,6 @@
 # ADR-0006: Login sessions as a JWT in an httpOnly cookie
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-28
 
 ## Context
