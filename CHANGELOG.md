@@ -6,6 +6,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: 
 ## [Unreleased]
 
 ### Added
+- ADR-0008: embeddings will come from Voyage AI (`voyage-4`, 1024 dimensions), superseding
+  ADR-0004. Phase 3 plan in `docs/roadmap.md`.
+- File upload: `POST /api/v1/subjects/{id}/documents/upload` turns a PDF, Word (.docx),
+  Markdown or .txt file into a note. Only the extracted text is stored (ADR-0007, new
+  dependencies `pypdf` and `python-docx`). Files are checked by signature, not just extension;
+  new setting `UPLOAD_MAX_BYTES` (default 10 MB, `413` above it). The notes panel has an
+  "Upload file" button.
 - Semester review: `GET/POST /api/v1/semester/review`. After a semester change, the student
   chooses keep / delete chat / delete everything for each old university subject and adds the
   new semester's subjects, all in one request. Self-study subjects are never included. New

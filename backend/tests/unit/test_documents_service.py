@@ -11,6 +11,7 @@ from app.models import User
 from app.services.documents.service import (
     DocumentNotFoundError,
     add_text_document,
+    add_uploaded_document,
     delete_document,
     list_documents,
 )
@@ -64,4 +65,18 @@ async def test_delete_foreign_note_is_refused() -> None:
     session = EmptySession()
     with pytest.raises(DocumentNotFoundError):
         await delete_document(cast(AsyncSession, session), user(), uuid.uuid4())
+    assert session.writes == 0
+
+
+async def test_upload_to_foreign_subject_is_refused_before_parsing() -> None:
+    session = EmptySession()
+    with pytest.raises(SubjectNotFoundError):
+        await add_uploaded_document(
+            cast(AsyncSession, session),
+            FakeEmbedder(get_settings().embedding_dim),
+            user(),
+            uuid.uuid4(),
+            filename="notes.md",
+            data=b"# hi",
+        )
     assert session.writes == 0

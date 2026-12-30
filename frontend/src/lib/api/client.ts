@@ -127,6 +127,20 @@ export const api = {
       method: "POST",
       body: JSON.stringify(body),
     }),
+  /** Upload a PDF / DOCX / Markdown / .txt file as a note. Only its text is kept (ADR-0007). */
+  uploadDocument: async (subjectId: string, file: File, title?: string): Promise<DocumentRead> => {
+    const form = new FormData();
+    form.append("file", file);
+    if (title) form.append("title", title);
+    // No Content-Type header: the browser sets multipart/form-data with its boundary.
+    const res = await fetch(`${BASE}/subjects/${encodeURIComponent(subjectId)}/documents/upload`, {
+      method: "POST",
+      body: form,
+      credentials: "include",
+    });
+    if (!res.ok) throw await errorFrom(res);
+    return (await res.json()) as DocumentRead;
+  },
   getChat: (subjectId: string) =>
     request<ChatMessageRead[]>(`/subjects/${encodeURIComponent(subjectId)}/chat`),
   deleteChat: (subjectId: string) =>

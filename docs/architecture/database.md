@@ -1,7 +1,7 @@
 ---
 title: Database
 status: active
-last_updated: 2026-12-29
+last_updated: 2026-12-30
 owner: team
 ---
 
@@ -73,7 +73,7 @@ erDiagram
 
 | Table | Purpose | Notes |
 |---|---|---|
-| `documents` | One note of a student, inside one subject (pasted text; later a parsed file) | `user_id` and `subject_id` NOT NULL, `ON DELETE CASCADE` from both. `user_id` repeats the subject's owner on purpose, as a second filter in retrieval. `metadata` JSONB for source-specific fields |
+| `documents` | One note of a student, inside one subject (pasted text, or the text extracted from an uploaded file; the file itself is never stored) | `user_id` and `subject_id` NOT NULL, `ON DELETE CASCADE` from both. `user_id` repeats the subject's owner on purpose, as a second filter in retrieval. `metadata` JSONB for source-specific fields (uploads: `filename`, `file_type`, `bytes`, `pages`, `characters`) |
 | `chunks` | Retrieval unit: a piece of a document + its embedding | `ON DELETE CASCADE` from documents |
 | `chat_messages` | One message of a subject's chat (one chat per subject) | `role` is `user` or `assistant` (CHECK). `sources` is a JSONB list of the cited SourceRefs (assistant only). `ON DELETE CASCADE` from subjects |
 | `users` | A student account plus their academic profile | `email` unique, stored lowercased by the auth service; only a password hash is stored, never the password. Profile columns (`university`, `degree`, `semester` 1–12 via `ck_users_semester_range`, `interests` text array, default `{}`) are optional |

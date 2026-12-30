@@ -105,11 +105,19 @@ is `404` ("Subject not found" / "Document not found").
 | Method | Path | Body | Response |
 |---|---|---|---|
 | POST | `/subjects/{id}/documents` | `DocumentCreate` | `201 DocumentRead` (chunks + embeds the text) · `404` |
+| POST | `/subjects/{id}/documents/upload` | multipart: `file`, optional `title` | `201 DocumentRead` · `404` · `413` too large · `415` unsupported type · `422` unreadable |
 | GET | `/subjects/{id}/documents` | - | `DocumentRead[]`, newest first · `404` |
 | DELETE | `/documents/{id}` | - | `204`, removes the note and its chunks · `404` |
 
 `DocumentCreate`: `{ title: str(1..500), text: str, source?: str, metadata?: object }`
 `DocumentRead`: `{ id: uuid, subject_id: uuid, title, source, created_at }`
+
+**Upload** (ADR-0007): `.pdf`, `.docx`, `.md`/`.markdown`, `.txt`, at most `UPLOAD_MAX_BYTES`
+(default 10 MB). The file's contents must match its extension (a renamed file is `422`).
+Password-protected PDFs, broken files, non-UTF-8 text and files with no text (scanned PDFs) are
+`422`; `detail` is a message safe to show the student. Only the extracted text is kept: `source`
+is the file name, `title` defaults to the name without its extension, and `metadata` records
+`filename`, `file_type`, `bytes`, `pages` (PDF) and `characters`.
 
 The old open `GET/POST /documents` endpoints are removed.
 

@@ -1,7 +1,7 @@
 ---
 title: Architecture overview
 status: active
-last_updated: 2026-12-07
+last_updated: 2026-12-30
 owner: team
 ---
 
@@ -15,7 +15,7 @@ flowchart LR
   FE -->|REST + SSE /api/v1| BE[FastAPI backend :8000]
   BE -->|SQLAlchemy async| DB[(PostgreSQL 17 + pgvector)]
   BE -->|anthropic SDK, streaming| C[Claude API]
-  BE -->|Embedder protocol| E[Embedding provider<br/>TBD - ADR-0004]
+  BE -->|Embedder protocol| E[Voyage AI embeddings<br/>ADR-0008]
 ```
 
 - **Frontend** renders UI and streams answers. It never holds secrets or calls Claude directly.

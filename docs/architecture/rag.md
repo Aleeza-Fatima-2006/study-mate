@@ -1,7 +1,7 @@
 ---
 title: RAG pipeline
 status: draft
-last_updated: 2026-12-29
+last_updated: 2026-12-30
 owner: team
 ---
 
@@ -25,9 +25,9 @@ flowchart LR
 
 | Stage | Code | Current baseline | Likely next step |
 |---|---|---|---|
-| Parsing | - | Plain text only (`POST /documents`) | PDF/DOCX/Markdown parsing, file upload |
+| Parsing | `services/documents/parsing.py` | Pasted text, or an uploaded PDF (`pypdf`), DOCX (`python-docx`, paragraphs + tables) or Markdown/text (UTF-8) turned into plain text; originals not stored (ADR-0007) | OCR for scanned PDFs; keep headings for structure-aware chunks |
 | Chunking | `services/rag/chunking.py` | Recursive char splitter, 1000 chars, 150 overlap | Token-aware, heading/structure-aware chunks |
-| Embedding | `services/rag/embeddings.py` | `FakeEmbedder` (hash, no semantics) | Real provider (ADR-0004) |
+| Embedding | `services/rag/embeddings.py` | `FakeEmbedder` (hash, no semantics) | Voyage AI `voyage-4`, 1024 dims (ADR-0008, Phase 3 step 4) |
 | Storage | `models/document.py` | pgvector `vector(1024)`, HNSW cosine; every document has `user_id` + `subject_id` | Metadata filters |
 | Retrieval | `services/rag/retriever.py` | Dense top-k (k=6) **within one subject of one student** | Hybrid (dense + Postgres full-text), reranking, MMR |
 | Generation | `services/rag/pipeline.py`, `llm/` | Claude, cited sources `[n]` | Conversation history, citations API |

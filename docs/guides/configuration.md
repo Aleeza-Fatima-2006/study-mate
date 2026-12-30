@@ -26,11 +26,12 @@ it via `backend/app/core/config.py` (`Settings`); frontend via `frontend/src/lib
 | `ANTHROPIC_MODEL` | `claude-opus-5-5` | Claude model id |
 | `ANTHROPIC_EFFORT` | `medium` | `low` · `medium` · `high` · `xhigh` · `max` |
 | `LLM_MAX_TOKENS` | `64000` | Max output tokens per answer (streamed) |
-| `EMBEDDING_PROVIDER` | `fake` | Embedding backend (ADR-0004) |
+| `EMBEDDING_PROVIDER` | `fake` | Embedding backend. `voyage` is coming in Phase 3 (ADR-0008) |
 | `EMBEDDING_DIM` | `1024` | Must match the `chunks.embedding` column |
 | `RAG_CHUNK_SIZE` | `1000` | Characters per chunk |
 | `RAG_CHUNK_OVERLAP` | `150` | Overlap between chunks |
 | `RAG_TOP_K` | `6` | Chunks retrieved per question |
+| `UPLOAD_MAX_BYTES` | `10485760` (10 MB) | Largest file accepted by `POST /subjects/{id}/documents/upload`; larger → `413` (ADR-0007). The frontend's own pre-check assumes 10 MB |
 | `CHAT_HISTORY_MESSAGES` | `10` | Earlier chat messages sent to Claude with each question (memory for follow-ups). More = better memory, more input tokens. `0` = no memory |
 
 ## Docker / database

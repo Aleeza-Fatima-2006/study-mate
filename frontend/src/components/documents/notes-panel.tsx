@@ -1,17 +1,22 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, api } from "@/lib/api/client";
 import type { DocumentRead } from "@/lib/api/types";
 
 const inputClass =
   "rounded-md border border-neutral-300 bg-transparent px-3 py-2 dark:border-neutral-700";
 
+/** File types the backend reads (ADR-0007). */
+const UPLOAD_ACCEPT = ".pdf,.docx,.md,.markdown,.txt";
+/** Matches the backend default UPLOAD_MAX_BYTES; the server checks again either way. */
+const UPLOAD_MAX_MB = 10;
+
 function errorText(err: unknown): string {
   return err instanceof ApiError ? err.message : "Could not reach the server. Is it running?";
 }
 
-/** A subject's notes: list, add by pasting text, delete. The subject's chat answers from these. */
+/** A subject's notes: list, add by pasting text or uploading a file, delete. The subject's chat answers from these. */
 export function NotesPanel({ subjectId }: { subjectId: string }) {
   const [notes, setNotes] = useState<DocumentRead[] | null>(null);
   const [title, setTitle] = useState("");
@@ -19,6 +24,8 @@ export function NotesPanel({ subjectId }: { subjectId: string }) {
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState<string | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
     try {
@@ -50,6 +57,26 @@ export function NotesPanel({ subjectId }: { subjectId: string }) {
     }
   }
 
+  async function onUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = ""; // so picking the same file again still fires onChange
+    if (!file || uploading) return;
+    setError(null);
+    if (file.size > UPLOAD_MAX_MB * 1024 * 1024) {
+      setError(`"${file.name}" is too big. Files can be at most ${UPLOAD_MAX_MB} MB.`);
+      return;
+    }
+    setUploading(file.name);
+    try {
+      await api.uploadDocument(subjectId, file);
+      await load();
+    } catch (err) {
+      setError(errorText(err));
+    } finally {
+      setUploading(null);
+    }
+  }
+
   async function onDelete(note: DocumentRead) {
     if (!window.confirm(`Delete the note "${note.title}"?`)) return;
     setError(null);
@@ -65,11 +92,29 @@ export function NotesPanel({ subjectId }: { subjectId: string }) {
     <section className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold">Notes</h2>
-        {!adding && (
-          <button type="button" onClick={() => setAdding(true)} className="text-sm underline">
-            + Add note
+        <div className="flex gap-4 text-sm">
+          <button
+            type="button"
+            onClick={() => fileInput.current?.click()}
+            disabled={uploading !== null}
+            className="underline disabled:opacity-50"
+          >
+            {uploading ? "Uploading…" : "↑ Upload file"}
           </button>
-        )}
+          {!adding && (
+            <button type="button" onClick={() => setAdding(true)} className="underline">
+              + Add note
+            </button>
+          )}
+        </div>
+        <input
+          ref={fileInput}
+          type="file"
+          accept={UPLOAD_ACCEPT}
+          onChange={onUpload}
+          className="hidden"
+          aria-label="Upload a PDF, Word, Markdown or text file"
+        />
       </div>
 
       {adding && (
@@ -111,6 +156,16 @@ export function NotesPanel({ subjectId }: { subjectId: string }) {
         </form>
       )}
 
+      {uploading && (
+        <p className="text-sm opacity-60" aria-live="polite">
+          Reading “{uploading}”… big PDFs can take a few seconds.
+        </p>
+      )}
+      <p className="text-xs opacity-50">
+        Upload PDF, Word (.docx), Markdown or .txt files up to {UPLOAD_MAX_MB} MB. Only the text is
+        kept, not the file. Scanned PDFs (pictures of pages) can&apos;t be read yet.
+      </p>
+
       {error && (
         <p role="alert" className="text-sm whitespace-pre-line text-red-600">
           {error}
@@ -132,6 +187,9 @@ export function NotesPanel({ subjectId }: { subjectId: string }) {
             >
               <span>
                 {n.title}
+                {n.source && n.source !== n.title && (
+                  <span className="ml-2 opacity-50">{n.source}</span>
+                )}
                 <span className="ml-2 opacity-50">
                   {new Date(n.created_at).toLocaleDateString()}
                 </span>

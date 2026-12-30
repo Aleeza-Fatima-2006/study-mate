@@ -21,7 +21,7 @@ Built as a standalone output for Docker.
 | `src/app/profile/` | Profile page (`profile/profile-form.tsx`). Saving a new semester opens `/semester` |
 | `src/app/semester/` | Semester review wizard (`semester/semester-review.tsx`): keep / delete chat / delete everything per old subject, then add this semester's subjects |
 | `src/app/page.tsx` | Home: the student's subjects by group, an "Add subject" form, and a banner while the semester review is pending (`subjects/subject-dashboard.tsx`) |
-| `src/app/subjects/[id]/` | One subject: notes (`documents/notes-panel.tsx`), its saved chat with history, streaming and "Delete chat" (`chat/chat-panel.tsx`), rename, delete (`subjects/subject-detail.tsx`) |
+| `src/app/subjects/[id]/` | One subject: notes: paste text or upload a PDF/DOCX/Markdown/.txt file (`documents/notes-panel.tsx`, `api.uploadDocument` sends `FormData` without a JSON content type), its saved chat with history, streaming and "Delete chat" (`chat/chat-panel.tsx`), rename, delete (`subjects/subject-detail.tsx`) |
 | `src/components/auth/require-login.tsx` | `<RequireLogin what="...">`: shows children only when logged in, else log-in links |
 | `src/lib/api/client.ts` | Typed fetch wrapper + SSE parser (`streamChat`) |
 | `src/lib/api/types.ts` | TS mirrors of backend Pydantic schemas |

@@ -61,6 +61,7 @@ infra/              Postgres init scripts
 
 ## Status
 
-Early scaffold. RAG pipeline is a working baseline with a **fake embedder**: the real embedding
-provider is undecided (ADR-0004). Auth, file upload/parsing, conversations and evals are not built
-yet; see `docs/roadmap.md`.
+Phases 1–2 built: accounts (cookie login), profile, subjects, private notes (pasted or uploaded
+PDF/DOCX/Markdown), a saved chat per subject, semester review. RAG still uses a **fake
+embedder**; Voyage AI was chosen (ADR-0008) and is being wired in (Phase 3). Evals are not built yet; see
+`docs/roadmap.md`.

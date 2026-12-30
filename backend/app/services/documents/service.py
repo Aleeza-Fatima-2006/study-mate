@@ -5,13 +5,16 @@ Another student's subject or document behaves exactly like a missing one
 """
 
 import uuid
+from pathlib import PurePath
 from typing import Any
 
+from anyio import to_thread
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.logging import get_logger
 from app.models import Document, User
+from app.services.documents.parsing import extract_text, file_type_for
 from app.services.rag.embeddings import Embedder
 from app.services.rag.ingest import ingest_text
 from app.services.subjects.service import get_subject
@@ -49,6 +52,56 @@ async def add_text_document(
         source=source,
         metadata=metadata,
     )
+
+
+def clean_filename(filename: str | None) -> str:
+    """Just the file's name (no folders a browser might send), at most 255 characters."""
+    name = PurePath((filename or "").replace("\\", "/")).name.strip()
+    return name[:255] or "upload"
+
+
+async def add_uploaded_document(
+    session: AsyncSession,
+    embedder: Embedder,
+    user: User,
+    subject_id: uuid.UUID,
+    *,
+    filename: str,
+    data: bytes,
+    title: str | None = None,
+) -> Document:
+    """Extract the file's text and store it as a note. The file itself is not kept (ADR-0007).
+
+    Raises SubjectNotFoundError, or UnsupportedFileError / UnreadableFileError from parsing.
+    """
+    subject = await get_subject(session, user, subject_id)  # before any parsing work
+    name = clean_filename(filename)
+    file_type_for(name)  # cheap check first: refuse unsupported types without parsing
+    parsed = await to_thread.run_sync(extract_text, name, data)
+    document = await ingest_text(
+        session,
+        embedder,
+        user_id=user.id,
+        subject_id=subject.id,
+        title=(title or PurePath(name).stem or name)[:500],
+        text=parsed.text,
+        source=name,
+        metadata={
+            "filename": name,
+            "file_type": parsed.file_type,
+            "bytes": len(data),
+            "pages": parsed.pages,
+            "characters": len(parsed.text),
+        },
+    )
+    log.info(
+        "documents.uploaded",
+        user_id=str(user.id),
+        document_id=str(document.id),
+        file_type=parsed.file_type,
+        bytes=len(data),
+    )
+    return document
 
 
 async def list_documents(

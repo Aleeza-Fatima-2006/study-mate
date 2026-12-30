@@ -1,6 +1,6 @@
 ---
 title: Profile, subjects, private notes, chat per subject, semester change
-status: draft
+status: implemented
 last_updated: 2026-12-30
 owner: team
 ---
@@ -34,7 +34,7 @@ Built in steps, each committed separately:
 | 3 | Private notes: `documents.user_id` + `subject_id` (0005), retrieval scoped to the subject; chat moved to `/subjects/{id}/chat/stream` (brought forward from Step 4) | done |
 | 4 | Chat history: `chat_messages` (0006), saved history, recent messages sent to Claude (`RAG_SYSTEM_V2`) | done |
 | 5 | Semester change review: `/semester/review` API, `/semester` wizard, home-page banner, profile redirect | done |
-| 6 | File upload: PDF, DOCX, Markdown → extracted text only (ADR-0007) | planned |
+| 6 | File upload: PDF, DOCX, Markdown, .txt → extracted text only (ADR-0007), `POST /subjects/{id}/documents/upload`, "Upload file" in the notes panel | done |
 
 ### User experience
 
@@ -83,13 +83,15 @@ Every query filters by the logged-in user. Another student's subject, note or ch
 - [x] Each subject's chat is saved and remembers recent messages.
 - [x] Changing semester prompts for new subjects and a per-subject keep / delete chat /
       delete everything decision. Self-study subjects are never affected.
-- [ ] PDF, DOCX and Markdown files can be uploaded; only their text is stored.
+- [x] PDF, DOCX and Markdown files can be uploaded; only their text is stored.
 
 ## Notes from building it
 
 - Correcting the semester *downwards* (e.g. a typo, 4 → 3) also makes semester-4 subjects
   "need review". Choosing Keep handles that. We may add an "undo" later if it confuses people.
 - "Later" on the wizard is allowed: the banner keeps asking until every old subject is decided.
+- Scanned PDFs (pages that are only pictures) have no text, so they are refused with a clear
+  message. OCR would fix this; it's not planned yet.
 
 ## Related
 

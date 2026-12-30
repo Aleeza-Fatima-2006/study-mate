@@ -1,7 +1,7 @@
 ---
 title: Roadmap
 status: active
-last_updated: 2026-12-29
+last_updated: 2026-12-30
 owner: team
 ---
 
@@ -26,7 +26,7 @@ Spec: [features/authentication.md](features/authentication.md)
 - [x] Protect `/chat` with `CurrentUser` (`/documents` waits for per-user documents in Phase 2)
 - [x] Frontend register / login / logout pages
 
-## Phase 2: profile, subjects and private material (in progress)
+## Phase 2: profile, subjects and private material (done)
 
 Spec: [features/subjects-and-semesters.md](features/subjects-and-semesters.md)
 
@@ -35,14 +35,22 @@ Spec: [features/subjects-and-semesters.md](features/subjects-and-semesters.md)
 - [x] Documents belong to a user and a subject; retrieval scoped to the subject
 - [x] One saved chat per subject, remembering recent messages
 - [x] Semester change review (keep / delete chat / delete everything)
-- [ ] File upload + parsing (PDF, DOCX, Markdown), text only
+- [x] File upload + parsing (PDF, DOCX, Markdown), text only
 
 ## Phase 3: RAG quality
 
-- [ ] Choose embedding provider (ADR-0004) and dimension
-- [ ] Chunking strategy (structure/token aware)
-- [ ] Hybrid retrieval (dense + full-text), reranking
-- [ ] Evaluation set and metrics
+Small steps, each started only when asked:
+
+- [x] 1. Choose embedding provider and dimension: Voyage AI `voyage-4`, 1024 (ADR-0008)
+- [ ] 2. Voyage account (done) + API key in `.env` (the user does this)
+- [ ] 3. Settings: `EMBEDDING_PROVIDER=voyage`, `VOYAGE_API_KEY`, `VOYAGE_MODEL`
+- [ ] 4. `VoyageEmbedder` (real embeddings)
+- [ ] 5. Re-embed notes saved with fake vectors
+- [ ] 6. Evaluation set and recall@k baseline
+- [ ] 7. Chunking strategy (heading-aware)
+- [ ] 8. Hybrid retrieval (dense + Postgres full-text)
+- [ ] 9. Reranking (only if the eval shows it helps)
+- [ ] 10. Docs wrap-up
 
 ## Later
 

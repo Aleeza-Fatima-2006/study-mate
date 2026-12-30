@@ -52,6 +52,9 @@ class Settings(BaseSettings):
     rag_chunk_overlap: int = 150
     rag_top_k: int = 6
 
+    # --- Uploads (ADR-0007) ---
+    upload_max_bytes: int = 10 * 1024 * 1024  # 10 MB per file
+
     # --- Chat ---
     # How many earlier messages of a subject's chat are sent to Claude with a new question
     # (so follow-ups work). More = better memory, but more input tokens per question.

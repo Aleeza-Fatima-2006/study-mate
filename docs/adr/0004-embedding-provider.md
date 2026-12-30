@@ -1,6 +1,6 @@
 # ADR-0004: Embedding provider
 
-- **Status:** Proposed
+- **Status:** Superseded by ADR-0008
 - **Date:** 2026-12-07
 
 ## Context
