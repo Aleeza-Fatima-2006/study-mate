@@ -29,7 +29,9 @@ in tests.
 ## Conventions
 
 - App factory `create_app()` in `app/main.py`; routers versioned under `/api/v1`.
-- One DB session per request (`DbSession` dependency); services commit explicitly.
+- One DB session per request (`DbSession` dependency); services commit explicitly. Work that
+  outlives the request (saving a streamed chat answer) opens its own session from the
+  `SessionFactory` dependency (`app/db/session.py`), which tests override.
 - Dependencies via `Annotated[T, Depends(...)]`.
 - A route that needs the logged-in user takes `user: CurrentUser` (`app/api/deps.py`). A whole
   router can require login via `dependencies=[Depends(get_current_user)]` in `router.py` (`/chat` does). Auth: `services/auth/` (ADR-0005, ADR-0006).

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { ApiError, api } from "@/lib/api/client";
-import type { SubjectGroup, SubjectKind, SubjectRead } from "@/lib/api/types";
+import type { SemesterReviewRead, SubjectGroup, SubjectKind, SubjectRead } from "@/lib/api/types";
 
 const inputClass =
   "rounded-md border border-neutral-300 bg-transparent px-3 py-2 dark:border-neutral-700";
@@ -23,12 +23,18 @@ export function SubjectDashboard() {
   const [subjects, setSubjects] = useState<SubjectRead[] | null>(null);
   const [semester, setSemester] = useState<number | null | undefined>(undefined);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [review, setReview] = useState<SemesterReviewRead | null>(null);
 
   const load = useCallback(async () => {
     try {
-      const [list, profile] = await Promise.all([api.listSubjects(), api.getProfile()]);
+      const [list, profile, pending] = await Promise.all([
+        api.listSubjects(),
+        api.getProfile(),
+        api.getSemesterReview(),
+      ]);
       setSubjects(list);
       setSemester(profile.semester);
+      setReview(pending);
     } catch (err) {
       setLoadError(errorText(err));
     }
@@ -49,6 +55,7 @@ export function SubjectDashboard() {
 
   return (
     <div className="flex flex-col gap-8">
+      {review && <ReviewBanner review={review} />}
       {SECTIONS.map(({ group, title, empty }) => {
         const items = subjects.filter((s) => s.group === group);
         if (group === "previous" && items.length === 0) return null;
@@ -169,5 +176,30 @@ function AddSubjectForm({
         </p>
       )}
     </section>
+  );
+}
+
+/**
+ * Asks again on every visit until it's answered: shown while old subjects wait for a decision
+ * or the current semester has no subjects yet ("needs review" is worked out by the backend).
+ */
+function ReviewBanner({ review }: { review: SemesterReviewRead }) {
+  if (review.semester === null) return null;
+  const pending = review.needs_review.length;
+  if (pending === 0 && review.has_current_subjects) return null;
+  return (
+    <div
+      role="status"
+      className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-400 bg-amber-50 px-4 py-3 text-sm dark:bg-amber-950"
+    >
+      <span>
+        {pending > 0
+          ? `You're in semester ${review.semester} now. Decide what to do with ${pending} subject${pending === 1 ? "" : "s"} from earlier semesters.`
+          : `Add your subjects for semester ${review.semester}.`}
+      </span>
+      <Link href="/semester" className="font-medium underline">
+        {pending > 0 ? "Review now" : "Add subjects"}
+      </Link>
+    </div>
   );
 }

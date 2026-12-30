@@ -1,7 +1,7 @@
 ---
 title: Configuration
 status: active
-last_updated: 2026-12-28
+last_updated: 2026-12-30
 owner: team
 ---
 
@@ -31,6 +31,7 @@ it via `backend/app/core/config.py` (`Settings`); frontend via `frontend/src/lib
 | `RAG_CHUNK_SIZE` | `1000` | Characters per chunk |
 | `RAG_CHUNK_OVERLAP` | `150` | Overlap between chunks |
 | `RAG_TOP_K` | `6` | Chunks retrieved per question |
+| `CHAT_HISTORY_MESSAGES` | `10` | Earlier chat messages sent to Claude with each question (memory for follow-ups). More = better memory, more input tokens. `0` = no memory |
 
 ## Docker / database
 

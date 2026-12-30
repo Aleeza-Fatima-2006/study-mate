@@ -38,6 +38,15 @@ erDiagram
     timestamptz updated_at
   }
   documents ||--o{ chunks : has
+  subjects ||--o{ chat_messages : "has chat"
+  chat_messages {
+    uuid id PK
+    uuid subject_id FK
+    varchar role
+    text content
+    jsonb sources
+    timestamptz created_at
+  }
   users ||--o{ documents : owns
   subjects ||--o{ documents : contains
   documents {
@@ -66,6 +75,7 @@ erDiagram
 |---|---|---|
 | `documents` | One note of a student, inside one subject (pasted text; later a parsed file) | `user_id` and `subject_id` NOT NULL, `ON DELETE CASCADE` from both. `user_id` repeats the subject's owner on purpose, as a second filter in retrieval. `metadata` JSONB for source-specific fields |
 | `chunks` | Retrieval unit: a piece of a document + its embedding | `ON DELETE CASCADE` from documents |
+| `chat_messages` | One message of a subject's chat (one chat per subject) | `role` is `user` or `assistant` (CHECK). `sources` is a JSONB list of the cited SourceRefs (assistant only). `ON DELETE CASCADE` from subjects |
 | `users` | A student account plus their academic profile | `email` unique, stored lowercased by the auth service; only a password hash is stored, never the password. Profile columns (`university`, `degree`, `semester` 1–12 via `ck_users_semester_range`, `interests` text array, default `{}`) are optional |
 
 | `subjects` | A subject a student studies | `kind` is `semester` (has a `semester` 1–12, copied from the profile at creation) or `self_study` (no semester), enforced by `ck_subjects_semester_matches_kind`. `archived` = kept after a semester review. `ON DELETE CASCADE` from users |
@@ -82,6 +92,7 @@ erDiagram
 | `ix_documents_user_id` | btree(user_id) | Ownership checks |
 | `ix_documents_subject_id` | btree(subject_id) | A subject's notes; retrieval filter |
 | `ix_chunks_document_id` | btree(document_id) | Fetch/delete a document's chunks |
+| `ix_chat_messages_subject_id_created_at` | btree(subject_id, created_at) | Load a chat in order; fetch its last N messages |
 | `ix_chunks_embedding_hnsw` | `hnsw (embedding vector_cosine_ops)`, m=16, ef_construction=64 | ANN cosine search |
 
 Query-time recall/speed trade-off: `SET hnsw.ef_search = N` (default 40).
@@ -101,6 +112,7 @@ re-embedding all chunks.
 | 0003 | `20261229_0003_add_profile_columns_to_users.py` | profile columns on users + semester CHECK |
 | 0004 | `20261229_0004_create_subjects_table.py` | subjects table, its CHECKs and indexes |
 | 0005 | `20261229_0005_link_documents_to_users_and_subjects.py` | documents.user_id / subject_id (NOT NULL, FKs, indexes). **Deletes ownerless pre-Phase-2 documents**; downgrade can't restore them |
+| 0006 | `20261230_0006_create_chat_messages_table.py` | chat_messages table + index |
 
 Rules: see `.claude/rules/database.md`. Workflow: `/db-migration`.
 

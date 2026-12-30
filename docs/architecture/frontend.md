@@ -1,7 +1,7 @@
 ---
 title: Frontend architecture
 status: active
-last_updated: 2026-12-29
+last_updated: 2026-12-30
 owner: team
 ---
 
@@ -18,9 +18,10 @@ Built as a standalone output for Docker.
 | `src/components/<area>/` | UI components (`chat/chat-panel.tsx`, `auth/`) |
 | `src/components/auth/auth-provider.tsx` | `useAuth()`: current user, login, register, logout |
 | `src/app/login/`, `src/app/register/` | Auth pages (`auth/auth-form.tsx`) |
-| `src/app/profile/` | Profile page (`profile/profile-form.tsx`) |
-| `src/app/page.tsx` | Home: the student's subjects by group and an "Add subject" form (`subjects/subject-dashboard.tsx`) |
-| `src/app/subjects/[id]/` | One subject: notes (`documents/notes-panel.tsx`), its chat (`chat/chat-panel.tsx`), rename, delete (`subjects/subject-detail.tsx`) |
+| `src/app/profile/` | Profile page (`profile/profile-form.tsx`). Saving a new semester opens `/semester` |
+| `src/app/semester/` | Semester review wizard (`semester/semester-review.tsx`): keep / delete chat / delete everything per old subject, then add this semester's subjects |
+| `src/app/page.tsx` | Home: the student's subjects by group, an "Add subject" form, and a banner while the semester review is pending (`subjects/subject-dashboard.tsx`) |
+| `src/app/subjects/[id]/` | One subject: notes (`documents/notes-panel.tsx`), its saved chat with history, streaming and "Delete chat" (`chat/chat-panel.tsx`), rename, delete (`subjects/subject-detail.tsx`) |
 | `src/components/auth/require-login.tsx` | `<RequireLogin what="...">`: shows children only when logged in, else log-in links |
 | `src/lib/api/client.ts` | Typed fetch wrapper + SSE parser (`streamChat`) |
 | `src/lib/api/types.ts` | TS mirrors of backend Pydantic schemas |

@@ -59,6 +59,21 @@ export interface SubjectUpdate {
   name: string;
 }
 
+export interface SemesterReviewRead {
+  semester: number | null;
+  /** University subjects from another semester still waiting for a decision. */
+  needs_review: SubjectRead[];
+  /** false = nothing added for the current semester yet. */
+  has_current_subjects: boolean;
+}
+
+export type ReviewAction = "keep" | "delete_chat" | "delete_subject";
+
+export interface SemesterReviewSubmit {
+  decisions: { subject_id: string; action: ReviewAction }[];
+  new_subjects: string[];
+}
+
 export interface DocumentRead {
   id: string;
   subject_id: string;
@@ -81,6 +96,15 @@ export interface SourceRef {
   document_title: string;
   score: number;
   preview: string;
+}
+
+/** One saved chat message; `sources` is filled for assistant answers only. */
+export interface ChatMessageRead {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  sources: SourceRef[];
+  created_at: string;
 }
 
 export type ChatEvent =

@@ -16,6 +16,10 @@ from app.core.logging import get_logger
 
 log = get_logger(__name__)
 
+# One conversation turn as the Messages API takes it. Re-exported so callers can build
+# message lists without importing `anthropic` themselves (only this module may).
+Message = BetaMessageParam
+
 # Server-side refusal fallback: if the primary model declines on safety grounds,
 # the API re-runs the request on a suitable fallback model inside the same call.
 FALLBACK_BETA = "server-side-fallback-2026-07-01"

@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from sqlalchemy.pool import NullPool
 
 from app.core.config import get_settings
-from app.db.session import get_session
+from app.db.session import get_session, get_session_factory
 from app.main import create_app
 from app.models import User
 
@@ -44,5 +44,6 @@ async def api(sessions: async_sessionmaker[AsyncSession]) -> AsyncIterator[Async
             yield s
 
     app.dependency_overrides[get_session] = override
+    app.dependency_overrides[get_session_factory] = lambda: sessions
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
         yield c

@@ -22,5 +22,5 @@ async def patch_profile(payload: ProfileUpdate, user: CurrentUser, session: DbSe
         return await update_profile(session, user, payload.model_dump(exclude_unset=True))
     except InvalidProfileUpdateError as exc:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
         ) from None
