@@ -1,7 +1,7 @@
 ---
 title: API reference
 status: active
-last_updated: 2026-12-29
+last_updated: 2026-12-30
 owner: team
 ---
 
@@ -75,6 +75,28 @@ that it exists.
 `group` is worked out per request: `current` means the subject's semester is the profile's
 semester.
 
+## Semester review
+
+Requires login. Used after the student changes semester on their profile. "Needs review" is
+worked out from the data, not stored: a `semester`-kind subject from another semester that
+isn't `archived`. **Self-study subjects never appear and can't be reviewed.**
+
+| Method | Path | Body | Response |
+|---|---|---|---|
+| GET | `/semester/review` | - | `SemesterReviewRead` |
+| POST | `/semester/review` | `SemesterReviewSubmit` | `200 SemesterReviewRead` (the new state) · `404` a subject isn't yours · `409` no current semester, or a new name already exists this semester · `422` a self-study / not-pending subject, a repeated subject id, or a repeated new name |
+
+`SemesterReviewRead`: `{ semester: int|null, needs_review: SubjectRead[], has_current_subjects: bool }`.
+`has_current_subjects: false` means the app should ask for this semester's subjects.
+`SemesterReviewSubmit`: `{ decisions: [{ subject_id, action: "keep" | "delete_chat" | "delete_subject" }], new_subjects: str[] }`.
+
+- `keep`: archived; notes and chat stay (shown under previous semesters).
+- `delete_chat`: chat messages deleted, then archived; notes stay.
+- `delete_subject`: deleted with its notes and chat.
+
+**All or nothing:** one invalid item rejects the whole request. Subjects left out keep waiting
+for review. New subjects are created as `semester` subjects in the current semester.
+
 ## Documents (notes)
 
 Requires login. A note belongs to one subject of one student. Another student's subject or note
@@ -95,8 +117,19 @@ The old open `GET/POST /documents` endpoints are removed.
 
 `POST /subjects/{id}/chat/stream` body `{ "question": "..." }` → `text/event-stream`.
 Answers come **only from that subject's notes**. Requires login (`401`), and another
-student's subject is `404`. The old `POST /chat/stream` is removed. Saved history and memory
-come in Phase 2 Step 4.
+student's subject is `404`. The old `POST /chat/stream` is removed.
+
+Each subject has **one saved chat**. The question is saved when asked, and the answer (with
+its sources) once it finishes. A failed answer saves nothing. The last `CHAT_HISTORY_MESSAGES`
+messages are sent to Claude, so follow-up questions work.
+
+| Method | Path | Response |
+|---|---|---|
+| GET | `/subjects/{id}/chat` | `ChatMessageRead[]`, oldest first · `404` |
+| DELETE | `/subjects/{id}/chat` | `204`, deletes the chat history (notes stay) · `404` |
+
+`ChatMessageRead`: `{ id, role: "user" | "assistant", content, sources: SourceRef[], created_at }`.
+`sources` is empty for user messages.
 
 
 | Event | Data | When |

@@ -6,6 +6,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: 
 ## [Unreleased]
 
 ### Added
+- Semester review: `GET/POST /api/v1/semester/review`. After a semester change, the student
+  chooses keep / delete chat / delete everything for each old university subject and adds the
+  new semester's subjects, all in one request. Self-study subjects are never included. New
+  `/semester` page; the home page shows a banner until the review is done; saving a new
+  semester on the profile opens the review.
+- Saved chat per subject with memory: `GET/DELETE /api/v1/subjects/{id}/chat` (migration 0006,
+  `chat_messages`). The last `CHAT_HISTORY_MESSAGES` (new setting, default 10) messages are sent
+  to Claude, so follow-ups work. New prompt `RAG_SYSTEM_V2`. The subject page shows the
+  conversation and a "Delete chat" button.
 - Private notes: `POST/GET /api/v1/subjects/{id}/documents`, `DELETE /api/v1/documents/{id}`
   (migration 0005: documents get `user_id` + `subject_id`). A subject's page has a notes
   panel and its own chat.
@@ -35,6 +44,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: 
 - Documentation system: architecture docs, ADRs 0001-0004, API reference, guides, templates.
 
 ### Changed
+- `HTTP_422_UNPROCESSABLE_ENTITY` replaced by `HTTP_422_UNPROCESSABLE_CONTENT` (Starlette
+  deprecation).
 - **Breaking:** chat is now per subject (`POST /api/v1/subjects/{id}/chat/stream`) and searches
   only that subject's notes. The open `GET/POST /api/v1/documents` and `POST /api/v1/chat/stream`
   are removed. Migration 0005 deletes old documents that have no owner.

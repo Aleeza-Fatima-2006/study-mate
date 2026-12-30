@@ -1,12 +1,15 @@
 import { env } from "@/lib/env";
 import type {
   ChatEvent,
+  ChatMessageRead,
   DocumentCreate,
   DocumentRead,
   LoginRequest,
   ProfileRead,
   ProfileUpdate,
   RegisterRequest,
+  SemesterReviewRead,
+  SemesterReviewSubmit,
   SubjectCreate,
   SubjectRead,
   SubjectUpdate,
@@ -102,6 +105,12 @@ export const api = {
     }),
   deleteSubject: (id: string) =>
     request<void>(`/subjects/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  getSemesterReview: () => request<SemesterReviewRead>("/semester/review"),
+  submitSemesterReview: (body: SemesterReviewSubmit) =>
+    request<SemesterReviewRead>("/semester/review", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
   /** The logged-in user, or null if not logged in. */
   me: async (): Promise<UserRead | null> => {
     try {
@@ -118,6 +127,10 @@ export const api = {
       method: "POST",
       body: JSON.stringify(body),
     }),
+  getChat: (subjectId: string) =>
+    request<ChatMessageRead[]>(`/subjects/${encodeURIComponent(subjectId)}/chat`),
+  deleteChat: (subjectId: string) =>
+    request<void>(`/subjects/${encodeURIComponent(subjectId)}/chat`, { method: "DELETE" }),
   deleteDocument: (id: string) =>
     request<void>(`/documents/${encodeURIComponent(id)}`, { method: "DELETE" }),
 };

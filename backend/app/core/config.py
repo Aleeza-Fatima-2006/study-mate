@@ -52,6 +52,11 @@ class Settings(BaseSettings):
     rag_chunk_overlap: int = 150
     rag_top_k: int = 6
 
+    # --- Chat ---
+    # How many earlier messages of a subject's chat are sent to Claude with a new question
+    # (so follow-ups work). More = better memory, but more input tokens per question.
+    chat_history_messages: int = 10
+
     @model_validator(mode="after")
     def _require_auth_secret(self) -> Self:
         if self.auth_secret_key is None:

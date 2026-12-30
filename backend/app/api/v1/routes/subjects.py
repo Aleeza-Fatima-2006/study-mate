@@ -23,7 +23,7 @@ DUPLICATE = HTTPException(
 )
 
 
-def _read(subject: Subject, current_semester: int | None) -> SubjectRead:
+def subject_read(subject: Subject, current_semester: int | None) -> SubjectRead:
     return SubjectRead.model_validate(
         {
             "id": subject.id,
@@ -39,7 +39,7 @@ def _read(subject: Subject, current_semester: int | None) -> SubjectRead:
 
 @router.get("", response_model=list[SubjectRead])
 async def list_subjects(user: CurrentUser, session: DbSession) -> list[SubjectRead]:
-    return [_read(s, user.semester) for s in await service.list_subjects(session, user)]
+    return [subject_read(s, user.semester) for s in await service.list_subjects(session, user)]
 
 
 @router.post("", response_model=SubjectRead, status_code=status.HTTP_201_CREATED)
@@ -55,13 +55,13 @@ async def create_subject(
         ) from None
     except DuplicateSubjectError:
         raise DUPLICATE from None
-    return _read(subject, user.semester)
+    return subject_read(subject, user.semester)
 
 
 @router.get("/{subject_id}", response_model=SubjectRead)
 async def get_subject(subject_id: uuid.UUID, user: CurrentUser, session: DbSession) -> SubjectRead:
     try:
-        return _read(await service.get_subject(session, user, subject_id), user.semester)
+        return subject_read(await service.get_subject(session, user, subject_id), user.semester)
     except SubjectNotFoundError:
         raise NOT_FOUND from None
 
@@ -76,7 +76,7 @@ async def rename_subject(
         raise NOT_FOUND from None
     except DuplicateSubjectError:
         raise DUPLICATE from None
-    return _read(subject, user.semester)
+    return subject_read(subject, user.semester)
 
 
 @router.delete("/{subject_id}", status_code=status.HTTP_204_NO_CONTENT)

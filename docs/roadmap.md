@@ -33,8 +33,8 @@ Spec: [features/subjects-and-semesters.md](features/subjects-and-semesters.md)
 - [x] Student profile (university, degree, semester, interests)
 - [x] Subjects (semester and self-study)
 - [x] Documents belong to a user and a subject; retrieval scoped to the subject
-- [ ] One saved chat per subject, remembering recent messages
-- [ ] Semester change review (keep / delete chat / delete everything)
+- [x] One saved chat per subject, remembering recent messages
+- [x] Semester change review (keep / delete chat / delete everything)
 - [ ] File upload + parsing (PDF, DOCX, Markdown), text only
 
 ## Phase 3: RAG quality

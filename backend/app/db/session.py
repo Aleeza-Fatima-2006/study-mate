@@ -26,3 +26,12 @@ async def get_session() -> AsyncIterator[AsyncSession]:
 
 
 DbSession = Annotated[AsyncSession, Depends(get_session)]
+
+
+def get_session_factory() -> async_sessionmaker[AsyncSession]:
+    """For work that outlives the request's session, e.g. saving a chat answer after it has
+    finished streaming. A dependency so tests can swap in their own factory."""
+    return SessionLocal
+
+
+SessionFactory = Annotated[async_sessionmaker[AsyncSession], Depends(get_session_factory)]

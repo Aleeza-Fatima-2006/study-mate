@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { ApiError, api } from "@/lib/api/client";
@@ -19,6 +20,7 @@ function parseInterests(text: string): string[] {
 
 export function ProfileForm() {
   const { refresh } = useAuth();
+  const router = useRouter();
   const [profile, setProfile] = useState<ProfileRead | null>(null);
   const [fullName, setFullName] = useState("");
   const [university, setUniversity] = useState("");
@@ -59,8 +61,14 @@ export function ProfileForm() {
         semester: semester ? Number(semester) : null,
         interests: parseInterests(interests),
       });
+      const semesterChanged = saved.semester !== null && saved.semester !== profile.semester;
       fill(saved);
       await refresh(); // the header shows the name
+      if (semesterChanged) {
+        // New semester: ask about old subjects and this semester's subjects straight away.
+        router.push("/semester");
+        return;
+      }
       setStatus({ ok: true, text: "Saved." });
     } catch (err) {
       setStatus({
