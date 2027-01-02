@@ -10,5 +10,9 @@ COPY . .
 RUN useradd --create-home appuser
 USER appuser
 
+# Run the tools from the image's own virtualenv. (`uv run` would try to re-sync .venv at start-up,
+# and appuser cannot write to it.)
+ENV PATH="/app/.venv/bin:$PATH"
 EXPOSE 8000
-CMD ["sh", "-c", "uv run --no-dev alembic upgrade head && uv run --no-dev fastapi run app/main.py --port 8000"]
+# Apply migrations, then serve. If a migration fails, the container stops with the error in its logs.
+CMD ["sh", "-c", "alembic upgrade head && fastapi run app/main.py --host 0.0.0.0 --port 8000"]

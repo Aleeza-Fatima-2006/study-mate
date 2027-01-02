@@ -1,6 +1,6 @@
 # ADR-0009: Host the database on Neon (free plan)
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-0010
 - **Date:** 2027-01-02
 - **Deciders:** project owner
 

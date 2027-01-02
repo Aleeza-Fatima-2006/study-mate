@@ -9,8 +9,7 @@ owner: team
 
 ## Prerequisites
 
-- A free [Neon](https://neon.com) account for the database (ADR-0009). Docker is only needed
-  for the optional offline database
+- Docker + Docker Compose (local Postgres for development; Neon is for deployment, ADR-0010)
 - [uv](https://docs.astral.sh/uv/getting-started/installation/) (manages Python 3.12+ and deps)
 - Node.js 22+ and pnpm (`corepack enable`)
 - Claude credentials: `ant auth login` (browser sign-in, Claude Console account), or an API key in
@@ -20,10 +19,8 @@ owner: team
 
 ```bash
 make setup         # uv sync + pnpm install + .env from .env.example
-npm i -g neon@latest && neon login      # Neon CLI (ADR-0009)
-neon link --org-id <org> --project-id <project> --no-env-pull   # writes .neon (git-ignored)
-echo "DATABASE_URL=$(neon connection-string)" >> .env   # direct (non-pooled) URL, stays private
-make migrate       # creates the pgvector extension and all tables on Neon
+make db-up         # local Postgres + pgvector (localhost:5433)
+make migrate       # apply migrations
 make backend-dev   # http://localhost:8000/docs
 make frontend-dev  # http://localhost:3000
 ```
@@ -42,6 +39,12 @@ Then ask a question in the UI. Note: with the fake embedder, retrieval is not se
 
 ## Optional
 
+- Browse the database: `make pgadmin`, open http://localhost:5050, expand **Servers → Study Mate
+  (local)** and enter the DB password (`studymate` by default; tick *Save password*). Tables are
+  under **Databases → studymate → Schemas → public → Tables**.
+
 - `pre-commit install` to run ruff and hygiene checks on commit.
 - Full stack in Docker: `docker compose --profile app up --build`.
-- Offline database instead of Neon: `make db-up`, and leave `DATABASE_URL` unset.
+- Use Neon instead (deployment, ADR-0010): `npm i -g neon@latest && neon login`, then
+  `url="$(neon connection-string)" && sed -i '/^DATABASE_URL=/d' .env && echo "DATABASE_URL=$url" >> .env`
+  and `make migrate`. Switch back by deleting that `DATABASE_URL` line.

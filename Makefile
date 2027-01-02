@@ -13,8 +13,11 @@ setup: ## Install all dependencies (needs uv + pnpm) and create .env
 db-up: ## Start Postgres + pgvector
 	docker compose up -d db
 
-db-down: ## Stop containers (keeps data)
-	docker compose down
+pgadmin: ## Start pgAdmin (database browser) on http://localhost:5050
+	docker compose --profile tools up -d pgadmin
+
+db-down: ## Stop containers, pgAdmin included (keeps data)
+	docker compose --profile tools down
 
 migrate: ## Apply DB migrations
 	cd $(BACKEND) && uv run alembic upgrade head
@@ -40,4 +43,4 @@ format: ## Auto-format everything
 	cd $(BACKEND) && uv run ruff check --fix . && uv run ruff format .
 	cd $(FRONTEND) && pnpm format
 
-.PHONY: help setup db-up db-down migrate revision backend-dev frontend-dev test lint format
+.PHONY: help setup db-up pgadmin db-down migrate revision backend-dev frontend-dev test lint format

@@ -12,11 +12,19 @@ PostgreSQL 17 with the `vector` extension (image `pgvector/pgvector:pg17`). Migr
 
 ## Hosting
 
-Production and development use **Neon** (serverless Postgres 18 + pgvector 0.8.7, free plan;
-ADR-0009; project `empty-snow-00260058`, branch `production`, region `aws-ap-southeast-1`), reached with `DATABASE_URL` over TLS. Use the direct (non-pooler) host. Docker
+**Development:** local Docker Postgres 17 + pgvector (`make db-up`, localhost:5433).
+**Deployment (later):** **Neon** (serverless Postgres + pgvector ≥ 0.8, free plan; ADR-0010).
+A new project is created at deployment, reached with `DATABASE_URL` over TLS. Use the direct (non-pooler) host. Docker
 Compose Postgres (`make db-up`) is an optional offline setup. After a few idle minutes
 Neon's compute sleeps, so the first query afterwards takes a little longer;
 `pool_pre_ping=True` (`backend/app/db/session.py`) replaces connections Neon has dropped.
+
+## Browsing the data
+
+`make pgadmin` starts pgAdmin (profile `tools` in `docker-compose.yml`) on
+http://localhost:5050, pre-connected to the local database via `infra/pgadmin/servers.json`.
+It runs in desktop mode (no pgAdmin login) and is bound to 127.0.0.1 only. Local development
+only; never expose it.
 
 ## Schema
 

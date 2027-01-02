@@ -1,0 +1,13 @@
+# Keep the host's virtualenv, caches and secrets out of the image.
+# (Without this, COPY . . replaced the image's .venv with the host's, and the container crashed.)
+.venv
+__pycache__/
+*.pyc
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.coverage
+htmlcov
+.env
+.env.*
+tests

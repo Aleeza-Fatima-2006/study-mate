@@ -1,5 +1,6 @@
 # Local development stack.
 #   make db-up                                -> only Postgres (run apps natively for hot reload)
+#   make pgadmin                              -> pgAdmin (database browser) on http://localhost:5050
 #   docker compose --profile app up --build   -> full stack in containers
 services:
   db:
@@ -21,6 +22,28 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+  # Database browser for local development. Opt-in (profile "tools"): `make pgadmin`.
+  # Runs in pgAdmin's desktop mode (no pgAdmin login), so it only listens on 127.0.0.1.
+  # The Study Mate server is pre-registered from infra/pgadmin/servers.json; on first connect
+  # pgAdmin asks for the database password (POSTGRES_PASSWORD, default "studymate").
+  pgadmin:
+    profiles: ["tools"]
+    image: dpage/pgadmin4:latest
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-admin@example.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:-studymate}
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+    ports:
+      - "127.0.0.1:${PGADMIN_PORT:-5050}:80"
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+      - ./infra/pgadmin/servers.json:/pgadmin4/servers.json:ro
+    depends_on:
+      db:
+        condition: service_healthy
 
   backend:
     profiles: ["app"]
@@ -47,3 +70,4 @@ services:
 
 volumes:
   pgdata:
+  pgadmin-data:

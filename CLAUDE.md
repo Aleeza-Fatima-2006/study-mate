@@ -3,7 +3,7 @@
 An AI study assistant: users add their study material, and ask questions answered by Claude using
 retrieval-augmented generation (RAG) over that material.
 
-**Stack:** FastAPI (Python 3.12, async SQLAlchemy, Alembic) · PostgreSQL 17 + pgvector (Neon) · Next.js
+**Stack:** FastAPI (Python 3.12, async SQLAlchemy, Alembic) · PostgreSQL 17 + pgvector · Next.js
 (App Router, React 19, TypeScript, Tailwind) · Claude API (`anthropic` SDK) · Docker Compose.
 
 ## Docs first
@@ -33,7 +33,7 @@ infra/              Postgres init scripts
 | Task | Command |
 |---|---|
 | Install everything | `make setup` (needs `uv`, `pnpm`, Docker) |
-| Database | Neon (ADR-0009): `DATABASE_URL` in `.env` · offline: `make db-up` |
+| Start DB | `make db-up` (local) · browse: `make pgadmin` (:5050) · deploy: Neon via `DATABASE_URL` (ADR-0010) |
 | Migrate | `make migrate` · new: `make revision m="..."` |
 | Run backend / frontend | `make backend-dev` (:8000, docs at /docs) · `make frontend-dev` (:3000) |
 | Test / lint / format | `make test` · `make lint` · `make format` |

@@ -6,10 +6,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: 
 ## [Unreleased]
 
 ### Added
-- ADR-0009: the database moves to Neon (free hosted Postgres + pgvector). `DATABASE_URL` can be
-  pasted exactly as Neon shows it; `sslmode`/`channel_binding` are converted for asyncpg.
-  Docker Postgres remains an optional offline setup. Migrations 0001–0006 applied to the
-  Neon project (Postgres 18, pgvector 0.8.7); the Neon CLI link lives in `.neon` (git-ignored).
+- pgAdmin for browsing the local database: `make pgadmin` → http://localhost:5050, opt-in
+  `tools` profile in `docker-compose.yml`, pre-registered server (`infra/pgadmin/servers.json`).
+- ADR-0010 (supersedes ADR-0009): local Docker Postgres for development, Neon (free hosted
+  Postgres + pgvector) when we deploy. The Neon trial project, CLI link and tooling were removed.
+  `DATABASE_URL` can still be pasted exactly as Neon shows it; `sslmode`/`channel_binding` are
+  converted for asyncpg.
 - ADR-0008: embeddings will come from Voyage AI (`voyage-4`, 1024 dimensions), superseding
   ADR-0004. Phase 3 plan in `docs/roadmap.md`.
 - File upload: `POST /api/v1/subjects/{id}/documents/upload` turns a PDF, Word (.docx),
@@ -69,6 +71,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: 
 - Roadmap reorganised into phases: accounts (Phase 1) now come before courses and RAG quality.
 
 ### Fixed
+- Backend container crashed on start: with no `.dockerignore`, `COPY . .` replaced the image's
+  virtualenv with the host's `.venv`. Added `.dockerignore` files (backend and frontend) and the
+  backend image now runs `alembic`/`fastapi` from its own `.venv`.
 - An empty `AUTH_SECRET_KEY=` line in `.env` no longer breaks logins; it is treated as unset
   (random key in local/test).
 - Chat stream: a failure that isn't an Anthropic API error (e.g. missing API credentials) now
