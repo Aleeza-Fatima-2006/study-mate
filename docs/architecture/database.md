@@ -1,7 +1,7 @@
 ---
 title: Database
 status: active
-last_updated: 2026-12-30
+last_updated: 2027-01-02
 owner: team
 ---
 
@@ -9,6 +9,14 @@ owner: team
 
 PostgreSQL 17 with the `vector` extension (image `pgvector/pgvector:pg17`). Migrations with Alembic
 (`backend/alembic/`), async engine (asyncpg).
+
+## Hosting
+
+Production and development use **Neon** (serverless Postgres 18 + pgvector 0.8.7, free plan;
+ADR-0009; project `empty-snow-00260058`, branch `production`, region `aws-ap-southeast-1`), reached with `DATABASE_URL` over TLS. Use the direct (non-pooler) host. Docker
+Compose Postgres (`make db-up`) is an optional offline setup. After a few idle minutes
+Neon's compute sleeps, so the first query afterwards takes a little longer;
+`pool_pre_ping=True` (`backend/app/db/session.py`) replaces connections Neon has dropped.
 
 ## Schema
 

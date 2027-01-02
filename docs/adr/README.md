@@ -1,7 +1,7 @@
 ---
 title: Architecture Decision Records
 status: active
-last_updated: 2026-12-30
+last_updated: 2027-01-02
 owner: team
 ---
 
@@ -20,3 +20,4 @@ New ADR: `/adr <title>` or copy [0000-template.md](0000-template.md).
 | [0006](0006-session-tokens.md) | Login sessions as a JWT in an httpOnly cookie | Accepted |
 | [0007](0007-file-parsing.md) | Parse uploads with pypdf and python-docx; keep only the text | Accepted |
 | [0008](0008-voyage-embeddings.md) | Embeddings from Voyage AI (`voyage-4`, 1024 dimensions) | Accepted |
+| [0009](0009-hosted-postgres-neon.md) | Host the database on Neon (free plan) | Accepted |
